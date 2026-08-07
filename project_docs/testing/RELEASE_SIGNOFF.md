@@ -3,7 +3,7 @@
 **Version**: v1.0 | **Added**: 26-Jul-2026
 
 > One page, attached to every release. Fill in and sign before promoting a build.
-> Detailed evidence lives in `verification/releases/<version>/`, not here.
+> Detailed evidence lives in `verification/qa/releases/<version>/`, not here.
 
 ---
 
@@ -19,10 +19,10 @@ Date:
 
 | Area | Result |
 |---|---|
-| 35 MVP Tests (`verification/qa/MVP_VALIDATION_TASK.md` §13, Test Coverage Summary) — all 13 P0 pass | ☐ PASS ☐ FAIL |
-| Regression Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §9) | ☐ PASS ☐ FAIL |
-| Security Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §7) | ☐ PASS ☐ FAIL |
-| Performance Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §6) | ☐ PASS ☐ FAIL |
+| 35 MVP Tests (`verification/qa/MVP_TEST_CASES.md` §13, Test Coverage Summary) — all 13 P0 pass | ☐ PASS ☐ FAIL |
+| Regression Checklist (`verification/qa/MVP_TEST_CASES.md` §9) | ☐ PASS ☐ FAIL |
+| Security Checklist (`verification/qa/MVP_TEST_CASES.md` §7) | ☐ PASS ☐ FAIL |
+| Performance Checklist (`verification/qa/MVP_TEST_CASES.md` §6) | ☐ PASS ☐ FAIL |
 
 ## Fixes in This Release
 
@@ -31,7 +31,7 @@ Date:
 
 ## Known Issues
 
-_(List any open, accepted-risk items — e.g. current V4.1/V5 backlog items from `verification/qa/MVP_VALIDATION_TASK.md`'s Known Issues section, or `verification/releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`'s classification. An open issue here does not automatically block sign-off; note whether it does.)_
+_(List any open, accepted-risk items — e.g. current V4.1/V5 backlog items from `verification/qa/MVP_TEST_CASES.md`'s Known Issues section, or `verification/qa/releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`'s classification. An open issue here does not automatically block sign-off; note whether it does.)_
 
 -
 

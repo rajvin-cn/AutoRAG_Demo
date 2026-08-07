@@ -11,7 +11,7 @@ only, always tracked) and a gitignored `testing/` folder (corpus + results, prev
 decision history, including the tracked-vs-gitignored tradeoff that was accepted (PDF fixtures and
 raw test evidence now enter git history; the largest, `cil-annual-report-2025.pdf`, is 19MB). Since
 26-Jul-2026 the flat `results/` folder has also been reorganized into dated, purpose-named
-subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive) below.
+subfolders under `qa/releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive) below.
 
 > **Phase naming governance (added 03-Aug-2026, MVP closure)**: from this point onward, the official
 > project phase model is the Task Tracker Phases (A–I) defined in `.claude/TASK_TRACKER.md` —
@@ -19,7 +19,7 @@ subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive
 > another phase-lettering or phase-numbering scheme (no new "Phase B", "Phase E1", "Part G", etc.).
 > New reports should use a date + descriptive name (`2026-08-05-grafana-validation.md`) or a
 > type-prefixed name (`BUG-Improver-Loop.md`, `INVESTIGATION-Grafana-Datasource.md`,
-> `DESIGN-RAG-Evaluator.md`) instead. Historical documents under `releases/v4.0/` that use older,
+> `DESIGN-RAG-Evaluator.md`) instead. Historical documents under `qa/releases/v4.0/` that use older,
 > report-scoped phase labels (the v4.0
 > stabilization sequence's own Phase A–D, "Phase E1", "Part G/H") are **not renamed** — they are
 > frozen, dated records of what was true when written, consistent with this project's own
@@ -32,7 +32,7 @@ subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive
 1. [Root Files](#1-root-files)
 2. [`artifacts/` — Loose Fixture PDFs](#2-artifacts--loose-fixture-pdfs)
 3. [`corpus/` — E2E Test Document Corpus](#3-corpus--e2e-test-document-corpus)
-4. [`releases/v4.0/` — Evidence Archive](#4-releasesv40--evidence-archive)
+4. [`qa/releases/v4.0/` — Evidence Archive](#4-releasesv40--evidence-archive)
 5. [`golden_datasets/` — Golden Q&A Datasets](#5-golden_datasets--golden-qa-datasets)
 6. [`qa/` — Manual QA Checklists](#6-qa--manual-qa-checklists)
 7. [`e2e/screenshots/` — Playwright/UAT Screenshots](#7-e2escreenshots--playwrightuat-screenshots)
@@ -98,10 +98,10 @@ inventory and suggested per-domain test queries: `corpus/README.md`.
 ---
 
 <a id="4-releasesv40--evidence-archive"></a>
-## 4. `releases/v4.0/` — Evidence Archive
+## 4. `qa/releases/v4.0/` — Evidence Archive
 
-**Start with [`INDEX.md`](releases/v4.0/INDEX.md)** (navigation guide + recommended reading order)
-and **[`MANIFEST.md`](releases/v4.0/MANIFEST.md)** (single source of truth for what shipped:
+**Start with [`INDEX.md`](qa/releases/v4.0/INDEX.md)** (navigation guide + recommended reading order)
+and **[`MANIFEST.md`](qa/releases/v4.0/MANIFEST.md)** (single source of truth for what shipped:
 version, migration head, status, known issues, deferred items, approvals) — both added 31-Jul-2026.
 
 **Replaces the old flat `results/` folder** referenced by 40+ files across `.claude/`,
@@ -159,7 +159,7 @@ Each subfolder answers one distinct question — this is the deciding test for w
 | File | Purpose |
 | --- | --- |
 *(The 26-Jul-2026 UAT result files previously listed here were removed 03-Aug-2026 as superseded,
-dated evidence — their full content is preserved in `verification/qa/MVP_VALIDATION_TASK.md`'s
+dated evidence — their full content is preserved in `verification/qa/MVP_TEST_CASES.md`'s
 "Results To Date" sections.)*
 
 [↑ Back to top](#toc)
@@ -221,7 +221,7 @@ Moved in from `project_docs/` during the 26-Jul-2026 consolidation.
 
 | File | Purpose |
 | --- | --- |
-| `MVP_VALIDATION_TASK.md` | Single, official QA Handbook (v5.0) — tester-facing MVP validation guide with the embedded MVP-01..MVP-35 test IDs, plus Section 14's engineering-level end-to-end technical checklist. Merged 03-Aug-2026 from the former standalone `MVP_35_VALIDATION_TESTS.md` and `END_TO_END_TEST_CHECKLIST.md`. |
+| `MVP_TEST_CASES.md` | Single, official QA Handbook (v5.0) — tester-facing MVP validation guide with the embedded MVP-01..MVP-35 test IDs, plus Section 14's engineering-level end-to-end technical checklist. Merged 03-Aug-2026 from the former standalone `MVP_35_VALIDATION_TESTS.md` and `END_TO_END_TEST_CHECKLIST.md`. |
 
 [↑ Back to top](#toc)
 
@@ -238,7 +238,7 @@ placeholders or mockups.
 Full golden-path UAT screenshot sequence (dashboard → pipeline creation → upload → knowledge base
 → retrieval → playground → evaluation → deploy → observability → settings), plus
 `corrupted.pdf` — the deliberately-malformed upload fixture used to verify per-document error
-isolation (the P1 fix, see `verification/qa/MVP_VALIDATION_TASK.md`).
+isolation (the P1 fix, see `verification/qa/MVP_TEST_CASES.md`).
 
 ### `v4-verification/`
 
@@ -275,7 +275,7 @@ scattered report prose so a reviewer can see every open issue in one place.
 
 Full index with severity/status/target columns: [`known-issues/README.md`](known-issues/README.md).
 None of these are v4.0 release blockers — see
-[`releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`](releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md)
+[`releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`](qa/releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md)
 for the explicit blocker classification.
 
 [↑ Back to top](#toc)

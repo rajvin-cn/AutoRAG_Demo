@@ -15,7 +15,7 @@ for GET /jobs/{id} to ever report a terminal state -- live-confirmed
 17-Jul-2026: a real evaluation run computed a correct unified_score=0.8325,
 faithfulness=1.0, recall_at_5=1.0 in ~82s, then failed to persist with
 `ck_evaluation_runs_status` violation, appearing externally as an indefinite
-hang. See verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md.
+hang. See verification/qa/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md.
 """
 
 from __future__ import annotations

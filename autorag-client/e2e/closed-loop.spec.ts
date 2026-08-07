@@ -11,7 +11,7 @@ import path from "node:path";
  * Per the plan's explicit rule: never force a score band. The real golden-path
  * document (attention-is-all-you-need.pdf, evaluated with a real query) has been
  * live-verified this session to land in the HITL band (~0.85, just under the 0.85
- * auto-deploy gate) — see verification/releases/v4.0/P0_5_GOLDEN_PATH_EVIDENCE_12JUL2026.md.
+ * auto-deploy gate) — see verification/qa/releases/v4.0/P0_5_GOLDEN_PATH_EVIDENCE_12JUL2026.md.
  * This test asserts on whichever real branch the run actually takes rather than
  * hardcoding that outcome, so it stays correct if a future real run's score moves.
  */

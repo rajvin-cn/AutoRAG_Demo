@@ -1,13 +1,55 @@
 # 📘 AutoRAG MVP Validation Guide v1.0
 
 **Audience**: Any team member — no engineering background required.
-**Time needed**: 1–2 hours, done in one sitting.
+**Estimated time**: 45–60 minutes.
 **Goal**: Confirm the platform actually works end to end, and write down what you found.
 
 > **Not a technical document.** This is a walkthrough you follow with your eyes and your mouse.
 > If you hit something that needs real engineering detail (SQL, API payloads, Prometheus metric
-> names), that lives in `verification/qa/MVP_VALIDATION_TASK.md` — this guide links out to it
+> names), that lives in `verification/qa/MVP_TEST_CASES.md` — this guide links out to it
 > only where needed, never assumes you've read it.
+
+**Prerequisites**: Docker Desktop · Python 3.11 + `uv` · Node.js 18+ · an `.env` file (real one from
+your lead, or self-served — see Chapter 1).
+
+**Artifacts you'll use**: `Ardenmoor_Annual_Report_FY2025.pdf` · `golden_dataset.json` (both linked
+in Chapter 4, nothing to download separately).
+
+**By the end of this guide you will have:**
+✅ Created a pipeline · ✅ Ingested a real document · ✅ Imported the Golden Dataset ·
+✅ Run all four types of evaluation · ✅ Verified every MVP screen · ✅ Completed release validation.
+
+---
+
+## Start Here — the whole guide in 8 steps
+
+```
+  Launch app (Ch.2)
+        │
+        ▼
+  Create pipeline (Test 1)
+        │
+        ▼
+  Upload Ardenmoor PDF (Test 2)
+        │
+        ▼
+  Wait for Indexed status (Test 2)
+        │
+        ▼
+  Import Golden Dataset (Ch.4 → Test 7)
+        │
+        ▼
+  Run Batch Evaluation (Test 7)
+        │
+        ▼
+  Check Observer → Diagnoser → Improver (Tests 8–10)
+        │
+        ▼
+  Submit PASS / FAIL (Ch.8)
+```
+
+Each box above is a real step with its own instructions later in this guide — this is the map,
+not the whole territory. Follow the chapters in order and you'll hit every step exactly once.
 
 ---
 
@@ -39,7 +81,7 @@
 - **Easiest**: ask your lead for the real, pre-filled `.env` file. Drop it in the repo root, then
   copy the same file into `autorag-server/.env` and `autorag-client/.env`.
 - **Self-serve instead**: copy `.env.example` to `.env` and fill in your own free Supabase project
-  + API keys — full steps in `MVP_VALIDATION_TASK.md`, Section 2, "Creating Your Own Test
+  + API keys — full steps in `MVP_TEST_CASES.md`, Section 2, "Creating Your Own Test
   Environment" (~15 min, no lead needed).
 
 ### LLM API keys — what you actually need
@@ -248,21 +290,35 @@ represented. Location: `verification/artifacts/Ardenmoor_Annual_Report_FY2025.pd
 ### Golden Dataset: Ardenmoor Golden Dataset
 
 A ready-made set of **30 real questions with known-correct answers**, built specifically against
-the Ardenmoor PDF above. Location: `verification/golden_datasets/ardenmoor/`.
+the Ardenmoor PDF above.
+
+📄 **Dataset file**: [`golden_dataset.json`](../golden_datasets/ardenmoor/generated/golden_dataset.json)
+(30 questions, verified clean — see the encoding warning below before picking a different file from
+the same folder).
 
 | Fact | Value |
 |---|---|
 | Total questions | 30 |
 | Categories | 8 (Company Overview, Business Segments & Products, Financial Statements, Financial Ratios & KPIs, Governance & Leadership, Risk Management, Sustainability/ESG, Corporate Actions) |
 | Difficulty split | 13 Easy / 13 Medium / 4 Hard |
+| Expected completion time | Roughly 25–30 minutes for all 30 questions (~50s/question is the real historical average from a 31-question batch run on this same dataset — see below) |
+| Expected score | **No fixed target — there isn't one honest number to expect.** Score depends on your pipeline's real chunking/retrieval/LLM configuration, so don't treat any single figure as a pass/fail bar. As a real reference point (not a target to match): the last full documented run against this dataset averaged **Unified Score 0.528** (Faithfulness 0.61, Context Recall 0.43 — weakest, Answer Relevancy 0.95 — strongest), which is a real, below-HITL-floor result on a *different* pipeline configuration than yours will likely use. What actually matters for Test 7 is that scores are **real and non-uniform** (not every question scoring identically, which would suggest fabricated numbers) — judge against the deployment gate table in Chapter 5, Test 12, not this one historical number. |
 
 **How to use it:**
-1. **Import** — go to the Datasets page → Import/Export tab → import the file at
-   `verification/golden_datasets/ardenmoor/generated/golden_dataset.json`.
+1. **Import** — go to the Datasets page → Import/Export tab → upload
+   [`golden_dataset.json`](../golden_datasets/ardenmoor/generated/golden_dataset.json) → the UI shows
+   a column-mapping step (map the file's `question`/`ground_truth_answer`/`category`/`difficulty`
+   columns to the real question fields) → confirm the import.
 2. **Publish** — a dataset version must be marked **Published** before it can be used in a batch
    run. Draft versions are rejected.
 3. **Verify** — confirm all 30 questions show up in the dataset.
 4. **Run** — use it in Test 7 (Chapter 5) as the input to a Batch Evaluation.
+
+> ⚠️ **Don't use `golden_dataset_import_ready.json`** from the same folder, despite the name —
+> found while writing this guide: it has real character-encoding corruption (garbled em-dashes,
+> e.g. `â€"` instead of `—`, in `reference_context` fields), plus a `page_number` type mismatch
+> against the original. `golden_dataset.json` (linked above) is the clean, correct file. The `.csv`
+> version in the same folder is also clean and works equally well if you'd rather import via CSV.
 
 [↑ Back to top](#table-of-contents)
 
@@ -409,7 +465,7 @@ version with notes per test.
 | System Health | ☐ | ☐ | |
 
 **Found a bug?** Note it here, then report it properly using the template in
-`MVP_VALIDATION_TASK.md`, Section 10 ("Reporting a Bug").
+`MVP_TEST_CASES.md`, Section 10 ("Reporting a Bug").
 
 **Known issues** — don't report these again, they're already tracked:
 

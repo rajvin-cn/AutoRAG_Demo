@@ -6,7 +6,7 @@ Create Date: 2026-07-11 00:00:00.000000 UTC
 
 Closes the gap where POST /ingest wrote files to Supabase Storage but never
 persisted a row anywhere -- nothing could list, verify, or manage uploaded
-documents afterward. See verification/releases/v4.0/full_api_contract_audit_11jul2026.md
+documents afterward. See verification/qa/releases/v4.0/full_api_contract_audit_11jul2026.md
 Severity 1 #1.
 
 `pipeline_id` is the FK (no separate projects table in V3 -- see

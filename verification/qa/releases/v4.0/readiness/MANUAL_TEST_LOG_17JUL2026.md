@@ -360,7 +360,7 @@ per question — not instant/mocked, unlike the earlier 0.47s pytest run).
 
 **Result: `pass_rate: 1.0`, `passed: True`, `passed_count: 10/10`, `failures: []`.** All 10
 questions correctly refused with no fabrication. This is the real, live benchmark
-`MVP_VALIDATION_TASK.md`'s Section 14, Layer 6.2 specifies (that section was the standalone
+`MVP_TEST_CASES.md`'s Section 14, Layer 6.2 specifies (that section was the standalone
 `END_TO_END_TEST_CHECKLIST.md` at the time this log was written, merged in 03-Aug-2026) —
 genuinely verified, not logic-tested-only.
 Correction to the earlier Pre-Push Checklist entry: Phase 3 Bug verification and this Phase 6.2

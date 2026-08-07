@@ -239,7 +239,7 @@ But it did not unblock this specific document today; the burst volume a
 retry can ride out. Large-document ingestion via the full UI/API flow
 **remains unverified** until the rate-limit window clears or an alternative
 embedding provider/key is available. Full detail:
-`verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (gitignored), Phase
+`verification/qa/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (gitignored), Phase
 "End-to-End Smoke Test".
 
 ### Why 11 pages works but 113+ pages doesn't
@@ -350,5 +350,5 @@ trustworthy for this specific verification workflow on this machine.
   ingestion via the full UI/API flow remains unverified** until the quota
   resets or an alternative embedding provider/key is available — this is
   now the actual, correctly-scoped open item, not "None" as previously
-  stated. Full detail: `verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md`
+  stated. Full detail: `verification/qa/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md`
   (gitignored) Phase "End-to-End Smoke Test".

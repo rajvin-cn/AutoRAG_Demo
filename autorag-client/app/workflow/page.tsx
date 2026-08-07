@@ -2,7 +2,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
 // WorkflowView (components/workflow/) preserved untouched for future real
-// wiring — see verification/qa/MVP_VALIDATION_TASK.md's Section 15 (Deferred Backend Wiring Matrix). Real graph
+// wiring — see verification/qa/MVP_VALIDATION_HISTORY.md's Section 15 (Deferred Backend Wiring Matrix). Real graph
 // execution state already lives in Pipeline Progress.
 export default function WorkflowPage() {
   return (

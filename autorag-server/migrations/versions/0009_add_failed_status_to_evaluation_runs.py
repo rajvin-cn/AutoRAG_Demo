@@ -10,7 +10,7 @@ migration 0002 CHECK constraint only allowed
 ('pending','running','completed','blocked') -- so every workflow failure hit
 a CheckViolationError on the recovery write itself, leaving the run stuck at
 'pending' forever with no way for GET /jobs/{id} to ever report a terminal
-state. See verification/releases/v4.0/full_api_contract_audit_11jul2026.md follow-up.
+state. See verification/qa/releases/v4.0/full_api_contract_audit_11jul2026.md follow-up.
 """
 
 from __future__ import annotations

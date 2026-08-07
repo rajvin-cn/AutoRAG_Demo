@@ -11,7 +11,7 @@
 > **Phase Naming Policy (added 03-Aug-2026, MVP closure)**: the Task Tracker Phases (A–I) defined
 > in `.claude/TASK_TRACKER.md` are the sole official project phase model, used consistently across
 > `TASK_TRACKER.md`, `PLAN.md`, `autorag-task-tracker.html`, and all future documentation. Historical
-> documents under `verification/releases/v4.0/` may contain earlier, report-scoped phase labels
+> documents under `verification/qa/releases/v4.0/` may contain earlier, report-scoped phase labels
 > (e.g. the v4.0 stabilization sequence's own Phase A–D, "Phase E1", "Part G/H") that were valid
 > when those documents were written — they are preserved unchanged for historical accuracy, per
 > this project's never-rewrite-history convention, and don't collide with the real A–I system in
@@ -1093,7 +1093,7 @@ verification/
 |-- qa/                           <- Moved from project_docs/ on 31-Jul-2026 (consolidated with
 |   |                                 releases/ evidence below so procedures and their evidence
 |   |                                 live in one tree, not two -- see .claude/MEMORY.md)
-|   `-- MVP_VALIDATION_TASK.md        <- Single, official QA Handbook (v6.0) -- setup, run-through,
+|   `-- MVP_TEST_CASES.md        <- Single, official QA Handbook (v6.0) -- setup, run-through,
 |                                         known issues, bug reporting, the embedded MVP-01..MVP-35
 |                                         test IDs + Coverage Mapping table, and Section 14's deep
 |                                         10-layer technical QA reference (SQL/curl/Prometheus/
@@ -1102,7 +1102,7 @@ verification/
 |                                         END_TO_END_TEST_CHECKLIST.md -- both files removed.
 |                                         Also carries Sections 15-18 (archived pre-MVP audit
 |                                         reports, merged 03-Aug-2026 from the former
-|                                         verification/releases/v4.0/audit/ folder, now removed)
+|                                         verification/qa/releases/v4.0/audit/ folder, now removed)
 |
 |-- generators/
 |   `-- export_dataset.py         <- golden dataset generation script
@@ -1158,7 +1158,7 @@ verification/
     |   `-- V4_RELEASE_READINESS_REVIEW_31JUL2026.md  <- go/no-go call: zero release blockers found
     |-- uat/
     |   `-- (empty as of 03-Aug-2026 -- the 26-Jul-2026 v1/v2 UAT result files were removed as
-    |       superseded, dated evidence; both fully merged into verification/qa/MVP_VALIDATION_TASK.md)
+    |       superseded, dated evidence; both fully merged into verification/qa/MVP_TEST_CASES.md)
     |-- audit/
     |   |-- RELEASE_READINESS_AUDIT.md
     |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status
@@ -1281,8 +1281,8 @@ recreated from scratch whenever F-10 is picked up.
 | Team members | 28 (10 teams) |
 | Completed tasks | 129/129 combined total as of 03-Aug-2026 -- MVP (v4.0) complete: Phases A-I all DONE (see `.claude/TASK_TRACKER.md` for the authoritative current count) |
 
-> **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
-> for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v6.0, 07-Aug-2026 -- the
+> **Known gaps as of 17-Jul-2026** (see `verification/qa/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
+> for detail; current status: `verification/qa/MVP_TEST_CASES.md` v6.0, 07-Aug-2026 -- the
 > 13-Jul-2026 `MVP_FINAL_READINESS_CHECKLIST.md` scoring snapshot this note originally cross-
 > referenced was removed 03-Aug-2026 as superseded, redundant history): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
@@ -1362,9 +1362,9 @@ infrastructure.md, setup.md, troubleshooting.md, v4-product-vision.md) -- added;
 files removed from .claude/docs/ same session (DESIGN_2_DASHBOARD_EXPERIMENT.md,
 PART_H_MISSION_CONTROL_DESIGN_BRIEF.md, MCP.md, LOADOUT.md, SKILLS.md, DOC-TEMPLATES.md) --
 removed from this tree too; embedding_service.py/llm_service.py descriptions updated to reflect
-the provider-agnostic architecture (no longer exclusively EURI-routed); verification/releases/v4.0/ section
+the provider-agnostic architecture (no longer exclusively EURI-routed); verification/qa/releases/v4.0/ section
 corrected -- e2e-screenshots/ subfolder does not exist (5 PNGs sit directly in results/, not a
 subfolder as previously claimed), MANUAL_TEST_LOG_17JUL2026.md and PART_H_COMPLETION_REPORT.md
-added; project_docs/ section was missing 3 real tracked files entirely (MVP_VALIDATION_TASK.md,
+added; project_docs/ section was missing 3 real tracked files entirely (MVP_TEST_CASES.md,
 END_TO_END_TEST_CHECKLIST.md, Git_Branching_Strategy_and_Team_Workflow_Guide.md) -- added;
 settings.local.json added to .claude/ root listing.*

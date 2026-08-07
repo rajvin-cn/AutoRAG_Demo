@@ -278,7 +278,7 @@ class Settings(BaseSettings):
     # OptimizerService.run_optimization_loop() as a background task, using
     # the real versioning path (PipelineService.create_version()) instead of
     # the removed improver->ingestion in-graph loop. See
-    # verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md
+    # verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md
     # for why the graph itself no longer owns this.
     auto_optimization_enabled: bool = False
 

@@ -2,7 +2,7 @@
 
 **Scope**: presentation and evidence-surface work only, across the 10 core MVP pages, as bounded by
 the user's explicit stop instruction. Does not close any 50-item checklist item by redesign alone —
-see `verification/qa/MVP_VALIDATION_TASK.md` for the current acceptance status (the 13-Jul-2026
+see `verification/qa/MVP_TEST_CASES.md` for the current acceptance status (the 13-Jul-2026
 MVP_FINAL_READINESS_CHECKLIST.md scoring pass this line originally cited was removed 03-Aug-2026 as
 a superseded historical snapshot; its **MVP CONDITIONALLY READY** declaration was unchanged by this
 pass and has since been superseded by later validation work).

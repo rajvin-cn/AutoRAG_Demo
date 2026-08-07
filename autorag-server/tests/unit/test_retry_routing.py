@@ -144,6 +144,6 @@ def test_route_improver_always_ends_graph() -> None:
     Previously asserted a loop back to "ingestion"; that edge silently
     overwrote pipeline_chunks under the same version string every retry
     (pipeline_version is API-boundary read-only for all nodes) -- see
-    verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md."""
+    verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md."""
     state = initial_state(**SAMPLE_IDS)
     assert _route_after_improver(state) == END

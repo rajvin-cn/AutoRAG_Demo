@@ -145,7 +145,7 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
 
         # Persist the graph's result — no other node writes evaluation_runs on
         # success, so without this the run stays "pending" forever even when
-        # the workflow completed cleanly (see verification/releases audit follow-up).
+        # the workflow completed cleanly (see verification/qa/releases audit follow-up).
         blocked = bool(final_state.get("guardrail_blocked"))
         adversarial_pass_rate = final_state.get("adversarial_pass_rate")
 
@@ -172,7 +172,7 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
         # Node-level status/timing, Observer signals, Improver's full
         # candidate set, and adversarial per-question failures were all
         # computed by the graph but previously discarded here — see
-        # verification/qa/MVP_VALIDATION_TASK.md's Section 17 (Metrics Wiring Matrix). Only include a key when
+        # verification/qa/MVP_VALIDATION_HISTORY.md's Section 17 (Metrics Wiring Matrix). Only include a key when
         # the corresponding node actually ran and produced it (e.g. a run
         # blocked before Improver has no improver_candidates).
         agent_execution_metadata: dict = {

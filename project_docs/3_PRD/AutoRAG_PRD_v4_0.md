@@ -679,7 +679,7 @@ Event names match `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log
 > `uid: prometheus`, causing both dashboards to show "No data" on every panel despite Prometheus
 > being healthy — caught only via real browser screenshots, not API-level checks. Full detail:
 > `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
-> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+> `verification/qa/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
 
 
 ## 13.1  Observability Stack

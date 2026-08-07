@@ -401,7 +401,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 > datasource provisioning file never pinned `uid: prometheus`, so both dashboards showed "No data"
 > on every panel despite Prometheus being healthy — caught only via real browser screenshots, not
 > API checks. Full detail: `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
-> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+> `verification/qa/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
 >
 > **Correction (24-Jul-2026, R-052/R-050)**: every "Redis task queue" / "task coordination" reference in the diagram above (and the "Redis queue for scaling" / "Task queue metadata" mentions later in this document) describes target production topology — a separate ECS worker service consuming a real Redis-backed queue. The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks`; no Redis queue or separate worker process exists yet anywhere in the codebase (confirmed while removing a dead `RedisQueueDepthHigh` alert that monitored a Redis key nothing ever wrote to). Redis today handles LLM/embedding response caching and job-status lookups only. Building the real queue + worker split remains a future consideration, not current architecture.
 >

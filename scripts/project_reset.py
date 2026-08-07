@@ -63,7 +63,7 @@ What `reset` does, in order (always the full sequence -- no partial/light mode):
        runs, golden datasets, deployments, ...) while preserving
        audit_log/users/organizations/alembic_version. DRY RUN by default --
        pass --yes to actually delete. This project's Supabase instance is
-       shared across every tester (see verification/qa/MVP_VALIDATION_TASK.md's
+       shared across every tester (see verification/qa/MVP_TEST_CASES.md's
        Launch Modes section), so this step requires an explicit --yes.
     7. Delete every orphaned file from the Supabase Storage "documents"
        bucket. Same --yes gate as Phase 6.
@@ -182,7 +182,7 @@ PORTS_TO_CHECK: dict[int, str] = {
 PROTECTED_VERIFICATION_DIRS = (
     "verification/corpus",
     "verification/golden_datasets",
-    "verification/releases",
+    "verification/qa/releases",
 )
 
 # Phase 6: every runtime table the Reset Guide's "Reset Authorization"

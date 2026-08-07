@@ -53,7 +53,7 @@
    *across* separate, independently-dispatched graph executions, driven by
    `OptimizerService.run_optimization_loop()` (services layer, not a graph edge) when
    `auto_optimization_enabled=true`. See
-   `verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md` for the full
+   `verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md` for the full
    before/after.
    - `_route_after_observer()` in `app/core/workflow.py` controls the pre-deployment retry vs END
      routing within a single graph run.

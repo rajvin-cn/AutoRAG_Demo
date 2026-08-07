@@ -213,7 +213,7 @@ def _route_after_improver(state: GraphState) -> str:
     OptimizerService.create_version() / run_optimization_loop(), invoked by
     the orchestrator (routes/evaluate.py, gated on
     settings.auto_optimization_enabled), never by a graph node. See
-    verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
+    verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
     """
     return END  # type: ignore[return-value]
 

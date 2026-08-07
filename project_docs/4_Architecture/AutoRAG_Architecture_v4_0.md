@@ -700,7 +700,7 @@ Auto-Cleanup: Shut down Blue after success
 > `uid: prometheus`, so both dashboards (`autorag-overview`, `autorag-aiops`) showed "No data" on
 > every panel despite Prometheus itself being healthy — caught only via real browser screenshots,
 > not API-level checks. Full detail: `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
-> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+> `verification/qa/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
 
 ### Full Stack (Implemented)
 

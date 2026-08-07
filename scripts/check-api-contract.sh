@@ -5,7 +5,7 @@
 # OpenAPI schema and diffs it against the committed version. A non-zero diff
 # means a backend route/schema changed without regenerating frontend types —
 # exactly the failure mode that caused the v1.0 -> v1.1 API_SPEC.md drift
-# (see verification/releases/v4.0/reports/SESSION_HISTORY.md's 11-Jul-2026 entry).
+# (see verification/qa/releases/v4.0/reports/SESSION_HISTORY.md's 11-Jul-2026 entry).
 #
 # Requires the backend running locally (ENVIRONMENT=local) at API_BASE_URL.
 # Run manually:  bash scripts/check-api-contract.sh
@@ -15,7 +15,7 @@
 # rule "OpenAPI-generated autorag-client types preferred over hand-written
 # interface files" was previously unenforced; this makes it real.
 # Corrected 07-Aug-2026: the evidence reference above previously pointed at
-# verification/releases/v4.0/full_api_contract_audit_11jul2026.md, a path
+# verification/qa/releases/v4.0/full_api_contract_audit_11jul2026.md, a path
 # that does not exist anywhere in this repo.
 
 set -uo pipefail

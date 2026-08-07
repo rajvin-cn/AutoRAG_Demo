@@ -155,7 +155,7 @@ diagnoser → improver
 improver [conditional — _route_after_improver]:
   always                     → END  (corrected 03-Aug-2026, Phase E1 fix, 31-Jul-2026: no
                                      longer loops back to ingestion in-graph — see
-                                     verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
+                                     verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
                                      Autonomous re-optimization now happens across separate,
                                      independently-dispatched graph runs driven by
                                      OptimizerService.run_optimization_loop(), gated by

@@ -100,7 +100,7 @@ with `status: success` — Improver generating a real `variant_id`, Diagnoser co
 `failure_taxonomy: ["F-05"]`. **The cross-execution half (OptimizerService creating v2, dispatching
 a second evaluation, and comparing v1 vs v2) remains not yet live-verified** — three real attempts
 on 31-Jul-2026 (documented in
-[`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md))
+[`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](verification/qa/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md))
 were all blocked by external embedding-provider quota/rate-limit errors before completing one full
 cycle, and the v1-vs-v2 comparison logic (`build_improvement_result()`) is fully written but not
 yet wired into the live path. Everything about that second half describes what the code does, not
@@ -115,7 +115,7 @@ dispatches a fresh evaluation run for it, and compares its score against the ori
 produce a deployment recommendation — bounded to 3 iterations, with explicit stop conditions
 (`target_reached`, `blocked_faithfulness`, `hitl_required`, `no_candidates`, `no_improvement`,
 `max_iterations_reached`). Off by default. See
-[`verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md)
+[`verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md)
 for the full before/after and the bug it replaced (an in-graph `improver→ingestion` loop-back
 that silently mutated the same version's chunks instead of creating a new one).
 
@@ -163,7 +163,7 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 Two paths, depending on what you're doing:
 - **Shared dev/staging/production work**: get your real `.env` file directly from your lead (Mahesh Kumar) — these credentials are lead-managed, not self-serve. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`.
-- **Individual local testing**: copy the real [`.env.example`](.env.example) template at the repo root to `.env` and self-serve your own free Supabase project + free Gemini/Groq API keys (~15 minutes, no lead needed) — see [`verification/qa/MVP_VALIDATION_TASK.md`](verification/qa/MVP_VALIDATION_TASK.md), "Creating Your Own Test Environment," for the exact steps.
+- **Individual local testing**: copy the real [`.env.example`](.env.example) template at the repo root to `.env` and self-serve your own free Supabase project + free Gemini/Groq API keys (~15 minutes, no lead needed) — see [`verification/qa/MVP_TEST_CASES.md`](verification/qa/MVP_TEST_CASES.md), "Creating Your Own Test Environment," for the exact steps.
 
 Never create a real `.env` containing production credentials from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
 
@@ -171,7 +171,7 @@ Never create a real `.env` containing production credentials from scratch. Full 
 
 ### 4.2 Which Mode Should I Use?
 
-> **Here to manually test/QA the app, not develop it?** [`verification/qa/MVP_VALIDATION_TASK.md`](verification/qa/MVP_VALIDATION_TASK.md)
+> **Here to manually test/QA the app, not develop it?** [`verification/qa/MVP_TEST_CASES.md`](verification/qa/MVP_TEST_CASES.md)
 > uses these exact same two mode names and commands.
 
 **Two modes only** (simplified 30-Jul-2026 from an earlier 5-mode structure — see
@@ -298,7 +298,7 @@ Mode 1 Validation (daily dev, manual smoke test)
         ↓
 Mode 2 Validation (full Docker stack, exactly as it deploys)
         ↓
-MVP Validation Checklist (verification/qa/MVP_VALIDATION_TASK.md)
+MVP Validation Checklist (verification/qa/MVP_TEST_CASES.md)
         ↓
 Create PR
 ```
@@ -458,7 +458,7 @@ Backend (FastAPI)
 ```
 
 Full audit of what's real vs. simulated in this stack: `.claude/MEMORY.md` L-023, or
-`verification/qa/MVP_VALIDATION_TASK.md`'s **MVP-OBS-01** task.
+`verification/qa/MVP_TEST_CASES.md`'s **MVP-OBS-01** task.
 
 [↑ Back to Table of Contents](#table-of-contents)
 
@@ -501,7 +501,7 @@ This README covers what the project is and how to run it. Everything else lives 
 | Docker modes (Cloud vs Local database) | [.claude/docs/docker-guide.md](.claude/docs/docker-guide.md) |
 | Daily developer commands, Git workflow, governance files | [.claude/docs/development.md](.claude/docs/development.md) |
 | 9-agent architecture, GraphState, execution phases | [.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md) |
-| Autonomous improvement loop (v1 vs v2, `OptimizerService`) | [verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md](verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md) |
+| Autonomous improvement loop (v1 vs v2, `OptimizerService`) | [verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md](verification/qa/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md) |
 | API endpoint walkthrough (46 endpoints) | [.claude/docs/api.md](.claude/docs/api.md) |
 | Deployment gates, CI/CD, environments, AWS status | [.claude/docs/infrastructure.md](.claude/docs/infrastructure.md) |
 | Something went wrong | [.claude/docs/troubleshooting.md](.claude/docs/troubleshooting.md) |
