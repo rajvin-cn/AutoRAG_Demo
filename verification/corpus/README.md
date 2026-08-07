@@ -1,9 +1,10 @@
 # AutoRAG Architect — Test Corpus
 
-**Date**: 06-Jul-2026 (created) | moved under `evaluation/` 26-Jul-2026
+**Date**: 06-Jul-2026 (created) | moved under `evaluation/` 26-Jul-2026, then `evaluation/` itself
+renamed to `verification/` 26-Jul-2026 in the same consolidation pass (see `verification/README.md`)
 **Purpose**: End-to-end AutoRAG workflow testing — ingest -> chunk -> embed -> retrieve -> evaluate
 **Status**: Corpus ready (10 domains, 23 documents)
-**Tracked in git** — this folder lives under `evaluation/`, which is not gitignored (moved from a
+**Tracked in git** — this folder lives under `verification/`, which is not gitignored (moved from a
 formerly-gitignored `testing/corpus/` at the user's explicit request — see `.claude/MEMORY.md` L-018).
 
 ---
@@ -11,7 +12,7 @@ formerly-gitignored `testing/corpus/` at the user's explicit request — see `.c
 ## What Is In This Folder
 
 ```
-evaluation/
+verification/
   corpus/
     README.md           <- this file
     hr/                 <- 5 HR policy documents
@@ -146,7 +147,7 @@ evaluation/
 2. Start the frontend: `npm run dev --workspace=autorag-client`
 3. Open http://localhost:3000 and log in
 4. Create a new pipeline via the Configurator (6-step wizard)
-5. Upload documents from `evaluation/corpus/` (start with hr/ folder — 5 files, then expand)
+5. Upload documents from `verification/corpus/` (start with hr/ folder — 5 files, then expand)
 6. Run retrieval queries from the list above via the Retrieval Explorer (/retrieve)
 7. Check Unified Score on the Evaluation Dashboard (/evaluation)
 8. Target: Unified Score >= 0.85, Faithfulness >= 0.80
