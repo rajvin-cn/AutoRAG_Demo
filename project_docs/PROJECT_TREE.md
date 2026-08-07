@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v4.0 | **Updated**: 31-Jul-2026 (IST)
+**Version**: v4.0 | **Updated**: 31-Jul-2026 (IST), refreshed 07-Aug-2026 (ADR-012/013 file additions)
 **Purpose**: Master reference for every file and folder in the repository
 
 > **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
@@ -142,7 +142,7 @@ autorag-server/
 |   |-- routes/                   <- API endpoint handlers (thin -- no business logic)
 |   |   |-- api.py                <- Router aggregator (mounts all sub-routers at /api/v1/)
 |   |   |-- approve.py            <- POST /approve (HITL single-reviewer sign-off)
-|   |   |-- audit_log.py          <- GET /audit-log (paginated log viewer)
+|   |   |-- audit_log.py          <- GET /audit-log (paginated log viewer); (07-Aug-2026) added real total_count field (was: count field doubled as page size, not a true total)
 |   |   |-- configurator.py       <- POST /configurator (6-step wizard)
 |   |   |-- deploy.py             <- POST /deploy + POST /deploy/rollback
 |   |   |-- diagnose.py           <- POST /diagnose (manual trigger)
@@ -170,7 +170,7 @@ autorag-server/
 |   |   |-- evaluation_service.py     <- Unified Score orchestration; compute_retrieval_score()/compute_quality_score() (v1.2, 24-Jul-2026) blend RAGAS sub-metrics without double-counting
 |   |   |-- guardrail_service.py      <- High-level guardrail orchestration
 |   |   |-- image_processor.py        <- Gemini Vision OCR for scanned PDFs
-|   |   |-- llm_service.py            <- LLM chain via resolve_chat_provider_chain(), config'd by CHAT_PROVIDER_ORDER (default Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86)
+|   |   |-- llm_service.py            <- LLM chain via resolve_chat_provider_chain(), config'd by CHAT_PROVIDER_ORDER (default Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86); (ADR-012) call(chain="chat"|"judge") + resolve_judge_provider_chain() (JUDGE_PROVIDER_ORDER, default OpenRouter/Llama 3.3 70B, falls back to chat chain verbatim when unset)
 |   |   |-- mlflow_service.py         <- MLflow experiment logging
 |   |   |-- optimizer_service.py      <- (v4.0) OptimizerService: apply_and_evaluate(), optimize(), rollback() -- orchestration-layer, drives repeated LangGraph dispatches; NOT a graph node
 |   |   |-- pii_service.py            <- Custom PII Detection & Masking (mandatory before any LLM call)
@@ -191,7 +191,7 @@ autorag-server/
 |   |       |-- query_rewriter.py <- Agent 2: rewrite vague queries (Gemini Flash 3.5)
 |   |       |-- builder.py        <- Agent 3: embed + store in Supabase pgvector
 |   |       |-- compressor.py     <- Agent 4: trim context to token budget
-|   |       |-- evaluator.py      <- Agent 5: Unified Score + RAGAS + Adversarial
+|   |       |-- evaluator.py      <- Agent 5: Unified Score + RAGAS + Adversarial; (ADR-012, 07-Aug-2026) build_ragas_context_texts() sources the judge's context from compressed_context, fixing a P0 truncation bug
 |   |       |-- observer.py       <- Agent 6: latency/cost/quality watch; G-6 quality drift (5-run window)
 |   |       |-- diagnoser.py      <- Agent 7: classify root cause F-01..F-06 (F-06=quality drift)
 |   |       |-- improver.py       <- Agent 8: generate hyperparameter variants
@@ -214,7 +214,7 @@ autorag-server/
 |   |
 |   |-- repositories/             <- Data access layer (all DB queries live here)
 |   |   |-- agent_metrics_repository.py   <- AgentMetrics read/write
-|   |   |-- audit_log_repository.py       <- AuditLog INSERT (never UPDATE/DELETE)
+|   |   |-- audit_log_repository.py       <- AuditLog INSERT (never UPDATE/DELETE); (07-Aug-2026) count_by_org() -- real SELECT COUNT(*) backing the new total_count field
 |   |   |-- base.py                       <- BaseRepository (common query patterns)
 |   |   |-- deployment_repository.py      <- Deployment records
 |   |   |-- document_repository.py        <- Document CRUD + bulk ops queries (F-17)
@@ -228,6 +228,7 @@ autorag-server/
 |   |   |-- document.py           <- Ingest + Document CRUD/bulk/export request-response schemas (F-17)
 |   |   |-- evaluation.py         <- Evaluation + score schemas
 |   |   |-- pipeline.py           <- Pipeline create/update schemas
+|   |   |-- pipeline_configuration.py <- (ADR-013, 07-Aug-2026) Canonical PipelineConfiguration schema + normalize_snapshot() -- single normalization impl for Configurator/Improver/Compare
 |   |   `-- __init__.py
 |   |
 |   |-- rag/                      <- RAG pipeline components
@@ -802,7 +803,7 @@ Governance, rules, specs, and memory for the entire project.
 |-- settings.json                 <- Claude Code hooks + permissions config
 |-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
 |
-|-- adr/                          <- 11 Architectural Decision Records
+|-- adr/                          <- 13 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
 |   |-- 002-gemini.md             <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md            <- Why ECS Fargate for Phase 1
@@ -813,7 +814,9 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
 |   |-- 009-dark-first-theme-reversal.md <- unaccepted draft; a dark-first reversal found unilaterally implemented in code, superseded by 010
 |   |-- 010-earth-tone-retheme.md <- Earth-tone token implementation, brought codebase back in line with Rule 25 (24-Jul-2026)
-|   `-- 011-frozen-value-governance-update.md <- Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999 (30-Jul-2026)
+|   |-- 011-frozen-value-governance-update.md <- Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999 (30-Jul-2026)
+|   |-- 012-ai-component-configuration.md <- LLM Judge decoupled from Generation's provider chain + P0 RAGAS context-truncation fix (07-Aug-2026)
+|   `-- 013-canonical-pipeline-configuration.md <- Canonical PipelineConfiguration schema, fixes Configurator/Improver/Compare field-naming drift (07-Aug-2026)
 |
 |-- rules/                        <- 18 CODING STANDARDS
 |   |-- 00-global-architect.md
@@ -1261,7 +1264,7 @@ recreated from scratch whenever F-10 is picked up.
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
 | API routes | 46 total (was 38 -- v4.0 added apply-improvement, versions, optimize, rollback), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
-| Architectural Decision Records | 11 (added ADR-011, 30-Jul-2026 -- Faithfulness/adversarial threshold governance) |
+| Architectural Decision Records | 13 (added ADR-012/013, 07-Aug-2026 -- LLM Judge provider-chain decoupling + canonical PipelineConfiguration schema) |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
 | Alembic migrations | 22 (0001-0022 as of 02-Aug-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; 0022 widens evaluation_runs' score/cost column precision, closing SEC-001 (deployment-authorization bypass, see .claude/specs/unified-score.md §13.21); confirmed clean linear chain via a full Alembic migration audit, no branching heads) |
@@ -1290,7 +1293,13 @@ recreated from scratch whenever F-10 is picked up.
 
 ---
 
-*Last updated: 31-Jul-2026 (IST) | Version: v4.0*
+*Last updated: 07-Aug-2026 (IST) | Version: v4.0*
+*07-Aug-2026: added ADR-012 (LLM Judge provider-chain decoupling + P0 RAGAS context-truncation
+fix) and ADR-013 (canonical PipelineConfiguration schema) to the adr/ listing (11->13); added
+`app/schemas/pipeline_configuration.py` (new file, ADR-013) to the schemas/ listing; annotated
+`llm_service.py`, `evaluator.py`, `audit_log.py`, and `audit_log_repository.py` with their
+same-day changes (judge provider chain, RAGAS context fix, audit-log total_count field +
+count_by_org()). No new migration was required for either ADR — count remains 22.*
 *31-Jul-2026: project_docs/ deep-dive audit, all 12 files read line-by-line. Fixed: migration count
 16->21 (0017-0021 added, confirmed via a full Alembic migration audit run the same session --
 clean linear chain, no branching heads, verified via a real clean-DB apply + full downgrade/
