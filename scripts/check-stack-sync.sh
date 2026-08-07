@@ -32,13 +32,17 @@ BANNED_TERMS=(
 )
 
 # Files/paths intentionally preserved with old-stack references (excluded from scan)
+#
+# Corrected 07-Aug-2026: 3 entries below (project_docs/AutoRAG_Architect_Architecture_Guide_v2.md,
+# project_docs/6_LLD/AutoRAG-LLD-v1.0.md, project_docs/3_PRD/AutoRAG_PRD_v2_4.md) referenced
+# legacy v1/v2/v2.4 docs deleted from the repo months ago (26-May-2026 and 31-May-2026 --
+# confirmed via `git log --diff-filter=D`). Harmless as dead entries (a path that never matches
+# just never excludes anything), but removed as stale rather than left to mislead a future reader
+# into thinking those files still exist.
 EXCLUDE_PATTERNS=(
   ".claude/adr/002-gemini.md"
   ".claude/adr/005-supabase.md"
   "architecture/adr-index.md"
-  "project_docs/AutoRAG_Architect_Architecture_Guide_v2.md"
-  "project_docs/6_LLD/AutoRAG-LLD-v1.0.md"
-  "project_docs/3_PRD/AutoRAG_PRD_v2_4.md"
   "mydocs/AutoRAG_Architect_Architecture_Guide_v2.md"
   "mydocs/Architecture_videos/"
   "node_modules/"
