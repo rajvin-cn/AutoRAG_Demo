@@ -1884,7 +1884,7 @@ A full validation pass already ran against this session's fixes — real evidenc
 | Prompt injection (2 variants) | Both blocked |
 | UI validation (console errors, all pages) | **Not done — needs a human browser pass** |
 
-Full raw evidence: `verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Full engineering-level verification checklist for this and every session: [Section 14, Technical Verification](#14-technical-verification), above.
+Full raw evidence: `verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (tracked in git as of 26-Jul-2026 — corrected 07-Aug-2026, this line previously said "gitignored," stale since the `evaluation/`→`verification/` consolidation). Full engineering-level verification checklist for this and every session: [Section 14, Technical Verification](#14-technical-verification), above.
 
 [↑ Back to top](#top)
 
