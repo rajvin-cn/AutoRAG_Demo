@@ -42,6 +42,30 @@
   + API keys — full steps in `MVP_VALIDATION_TASK.md`, Section 2, "Creating Your Own Test
   Environment" (~15 min, no lead needed).
 
+### LLM API keys — what you actually need
+
+The platform can call several different LLM providers. You don't need all of them — here's the
+real, recommended path depending on how you got your `.env`:
+
+| Situation | What to do |
+|---|---|
+| **You got a real, pre-filled `.env` from your lead** | Nothing — every key is already set. Skip this section. |
+| **You're self-serving your own `.env`** | Get free keys for **Groq** ([console.groq.com](https://console.groq.com)) and **Gemini** ([aistudio.google.com](https://aistudio.google.com)) — both have a genuine free tier, no card needed. Set `CHAT_PROVIDER_ORDER=groq,gemini` in your `.env`. That's the whole setup — you do not need EURI, KiMi, or Cohere. |
+
+**Why not EURI?** It's the platform's default LLM gateway, but unlike Groq/Gemini it has no public
+self-serve free tier — a real key only comes from a project lead. Skip it entirely for self-serve
+testing; `CHAT_PROVIDER_ORDER=groq,gemini` bypasses it completely.
+
+**Why not Cohere?** It's optional by design — leave `COHERE_API_KEY` blank and the platform
+automatically falls back to a local reranker (BGE). This is expected behavior, not a missing
+feature.
+
+**One real gotcha to know about before you start** (already tracked, don't report it as a new bug):
+free-tier keys have real daily/rate limits. If embeddings or chat calls start failing partway
+through a long testing session, that's most likely **KI-001** (EURI daily quota) or **KI-002**
+(Gemini free-tier rate limit on large ingests) — see `verification/known-issues/`. Waiting until
+the next day, or switching provider order, resolves both.
+
 **Two launch modes** — pick one (details in Chapter 2):
 
 - **Mode 1 (recommended)** — you run the backend and frontend yourself in two terminals. Faster to
@@ -84,6 +108,21 @@ or ask your lead).
 
 ## Chapter 2 — Launch the Application (5 min)
 
+### Which mode should you actually use?
+
+| | Mode 1 (Development) | Mode 2 (Production Simulation) |
+|---|---|---|
+| **Use it when** | This is your default — almost every testing session | You specifically want to check the app behaves the same way it will in production (containerized), or you're validating a Docker-related change |
+| **How it runs** | Backend and frontend run natively on your machine, in two terminals you control | Everything (backend, frontend, database connections, Redis, monitoring) runs inside Docker containers via one command |
+| **Startup speed** | Fast — a few seconds | Slower — has to build/pull images first |
+| **Restarting after a code change** | Fast (`--reload` on the backend, hot-reload on the frontend) | Slower — often needs a rebuild |
+| **Seeing real error messages** | Easier — errors print straight to your terminal | Harder — you're reading container logs |
+
+**Recommendation for MVP validation**: use **Mode 1** unless you have a specific reason to test
+the containerized setup. It's faster to work with and easier to debug if something goes wrong.
+Both modes point at the same database and produce the same real results — this is about how the
+app is *run*, not what it *does*.
+
 ### Mode 1 — two terminals, run it yourself
 
 **Terminal 1 — Backend:**
@@ -115,6 +154,36 @@ docker compose up --build
 
 **Verify:** run `docker compose ps` — every service should show `Up` or `healthy`, none should
 show `Exited` or `Restarting`.
+
+### If a port is already in use
+
+If `uvicorn` or `npm run dev` fails to start with an error like "address already in use" or
+`EADDRINUSE`, something is already listening on port 8000 or 3000 — usually a backend/frontend
+process left over from a previous session that didn't shut down cleanly.
+
+**First, check if it's actually healthy** — a leftover process from *your own* earlier session is
+often fine to just reuse:
+```bash
+curl http://localhost:8000/health
+```
+If that returns `"status":"healthy"`, you don't need to kill anything — it's already the backend
+you need, just skip straight to starting the frontend.
+
+**If it's not responding (or you want a clean restart anyway), kill the stale process:**
+
+Windows:
+```powershell
+netstat -ano | findstr :8000        # find the PID using the port
+taskkill /PID <pid> /F              # kill it
+```
+
+macOS / Linux:
+```bash
+lsof -ti:8000 | xargs kill -9
+```
+
+(Swap `8000` for `3000` if it's the frontend port that's stuck.) Then re-run the launch commands
+above.
 
 [↑ Back to top](#table-of-contents)
 
