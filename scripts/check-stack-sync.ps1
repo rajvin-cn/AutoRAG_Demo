@@ -28,13 +28,15 @@ $bannedTerms = @(
 )
 
 # Paths intentionally preserved with old-stack references (excluded from scan)
+#
+# Corrected 07-Aug-2026: 3 entries removed (project_docs\AutoRAG_Architect_Architecture_Guide_v2.md,
+# project_docs\6_LLD\AutoRAG-LLD-v1.0.md, project_docs\3_PRD\AutoRAG_PRD_v2_4.md) -- all three
+# referenced legacy v1/v2/v2.4 docs deleted from the repo in May 2026 (confirmed via
+# `git log --diff-filter=D`); mirrors the same cleanup applied to check-stack-sync.sh.
 $excludedPaths = @(
   '.claude\adr\002-gemini.md',
   '.claude\adr\005-supabase.md',
   'architecture\adr-index.md',
-  'project_docs\AutoRAG_Architect_Architecture_Guide_v2.md',
-  'project_docs\6_LLD\AutoRAG-LLD-v1.0.md',
-  'project_docs\3_PRD\AutoRAG_PRD_v2_4.md',
   'mydocs\AutoRAG_Architect_Architecture_Guide_v2.md',
   'mydocs\Architecture_videos',
   'node_modules',
