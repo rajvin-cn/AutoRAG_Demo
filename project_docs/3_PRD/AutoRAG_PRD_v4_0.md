@@ -104,6 +104,15 @@ Instead of engineers spending days fine-tuning chunking, retrieval, and prompts 
 
 The platform runs 9 specialized agents (as LangGraph workflows) that work together orchestrated through explicit state management, plus (new in v4.0) an orchestration-layer **`OptimizerService`** that drives repeated dispatches through the same graph to apply, rebuild, and re-evaluate. It uses Supabase for all data (databases, vectors, documents), a configurable LLM provider chain (Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 by default) for language understanding, and ECS Fargate for deployment on Amazon Web Services.
 
+> **Execution Model Clarification (added 07-Aug-2026, live-verified)**: AutoRAG implements a
+> closed-loop optimization *lifecycle*, but not as a continuously running background process. Each
+> evaluation automatically executes **Retrieval → Generation → Evaluation → Observer → Diagnoser →
+> Improver** within a single LangGraph run — confirmed live via a real evaluation's `node_trace`.
+> Subsequent lifecycle stages (Create Version, Compare, Deployment, Production Monitoring, and the
+> next optimization cycle) are triggered separately according to deployment policies and
+> optimization settings, not chained automatically. "Deploys automatically" above means score-gated
+> autonomy, not unconditional: Unified Score ≥ 0.85 is eligible for automatic deployment, 0.70–0.84
+> requires human approval (HITL), and < 0.70 is hard-blocked and requires improvement first.
 
 ## 1.1  What Makes v4.0 Different
 

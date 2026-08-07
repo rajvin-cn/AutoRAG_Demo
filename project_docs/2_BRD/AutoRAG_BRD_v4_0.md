@@ -23,6 +23,15 @@
 
 **Core value proposition**: A weighted **Unified Score** gate governs every deployment decision. No pipeline reaches production without meeting the quality bar. The system self-improves after every deployment — and, as of Version 4.0, can now apply that self-improvement without manual developer re-implementation.
 
+> **Execution Model Clarification (added 07-Aug-2026, live-verified)**: the "autonomous loop" above
+> is a closed-loop optimization *lifecycle*, not a continuously running background process. Each
+> evaluation automatically executes Retrieval → Generation → Evaluation → Observer → Diagnoser →
+> Improver within a single LangGraph run — confirmed live with a real evaluation. Subsequent stages
+> (Create Version, Compare, Deployment, Production Monitoring, and the next optimization cycle) are
+> triggered separately (manual approval or an explicit `OptimizerService` invocation), not by a
+> daemon looping in the background. Deployment is score-gated: Unified Score ≥ 0.85 deploys
+> automatically, 0.70–0.84 requires human approval, and < 0.70 is hard-blocked pending improvement.
+
 ---
 
 ## 2. Business Problem

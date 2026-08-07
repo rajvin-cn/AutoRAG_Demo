@@ -70,6 +70,21 @@ The HLD defines WHAT the system looks like — layers, components, data flow. Th
 - **Data stores**: Supabase (PostgreSQL 15, pgvector — shared `pipeline_chunks` table as of v4.0, Storage), Redis 7, MLflow
 - **Deployment**: AWS ECS Fargate
 
+### 1.3.1 Execution Model Clarification (added 07-Aug-2026, live-verified)
+
+AutoRAG implements a closed-loop optimization *lifecycle*, but not as a continuously running
+background process. Each evaluation automatically executes **Retrieval → Generation → Evaluation →
+Observer → Diagnoser → Improver** within a single LangGraph run, ending at `END` — confirmed live
+via a real evaluation's `node_trace` (all 4 nodes `status: success`, Improver producing a real
+`variant_id`; correctly classifying `failure_taxonomy: ["F-05"]`). Subsequent lifecycle stages —
+Create Version, Compare, Deployment, Production Monitoring, and the next optimization cycle — are
+triggered separately (manual approval, or `OptimizerService`'s explicit `auto_optimization_enabled`
+invocation, §1.3's Scope), not chained into that same graph execution and not run by a background
+daemon (no Redis-backed task queue exists in this deployment, per Rule 60/§10). Deployment is
+score-gated, per the Unified Score Gate (`config/production/slo.yaml`, ADR-011): **≥ 0.85** is
+eligible for automatic deployment, **0.70–0.84** requires HITL approval, **< 0.70** is hard-blocked
+and routes to the Improve/re-evaluate path instead.
+
 ### 1.4 Source Documents
 
 - `project_docs/5_HLD/AutoRAG-HLD-v4_0.md`

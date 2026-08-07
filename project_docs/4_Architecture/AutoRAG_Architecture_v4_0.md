@@ -81,6 +81,18 @@ AutoRAG v4.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 - **(v4.0)** Immutable version isolation: every applied configuration's vector data is structurally isolated from every other version's
 - No cloud lock-in: Same Docker containers work anywhere
 
+> **Execution Model Clarification (added 07-Aug-2026, live-verified)**: AutoRAG implements a
+> closed-loop optimization *lifecycle*, but not as a continuously running background process. Each
+> evaluation automatically executes **Retrieval → Generation → Evaluation → Observer → Diagnoser →
+> Improver** within a single LangGraph run, ending at `END` — confirmed live via a real evaluation's
+> `node_trace` (all 4 nodes `status: success`, Improver producing a real `variant_id`). Subsequent
+> lifecycle stages — Create Version, Compare, Deployment, Production Monitoring, and the next
+> optimization cycle — are triggered separately (manual approval, or `OptimizerService`'s explicit
+> `auto_optimization_enabled` invocation), not chained into that same graph execution and not run by
+> a background daemon. Deployment itself is score-gated, not uniformly manual: **Unified Score ≥
+> 0.85 is eligible for automatic deployment**, **0.70–0.84 requires HITL approval**, and **< 0.70 is
+> hard-blocked** and routes to the Improve/re-evaluate path instead.
+
 **The 6-Layer Stack (v4.0 adds Layer 3.5):**
 
 ```
