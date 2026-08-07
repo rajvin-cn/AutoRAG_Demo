@@ -113,7 +113,11 @@ htmlcov/
 .ipynb_checkpoints/
 
 # Python version manager
+# NOTE (07-Aug-2026): this blanket rule also caught the repo's own deliberate
+# root-level pin file (same class of accidental-exclusion bug already found
+# and fixed for .claude/memory/ below) -- excluded back in explicitly.
 .python-version
+!/.python-version
 
 
 # ════════════════════════════════════════════════════════════════════════
