@@ -103,6 +103,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import shutil
 import socket
 import subprocess
 import sys
@@ -445,17 +446,29 @@ def phase_8_restart_services(skip: bool) -> None:
     frontend_cmd = ["npm", "run", "dev"]
 
     if sys.platform == "win32":
-        subprocess.Popen(
-            backend_cmd,
-            cwd=REPO_ROOT / "autorag-server",
-            creationflags=subprocess.CREATE_NEW_CONSOLE,
-        )
-        subprocess.Popen(
-            frontend_cmd,
-            cwd=REPO_ROOT / "autorag-client",
-            creationflags=subprocess.CREATE_NEW_CONSOLE,
-        )
-        print("[DONE] Backend and frontend launched, each in its own console window.")
+        # Corrected 07-Aug-2026 (live-discovered): bare Popen(["npm", ...]) /
+        # Popen(["uv", ...]) raised WinError 2 ("cannot find the file
+        # specified") on every real Windows run -- subprocess.Popen does not
+        # resolve PATHEXT shims (npm.CMD in particular) the way a shell does,
+        # unlike POSIX exec. shutil.which() performs the same PATHEXT-aware
+        # lookup a shell would and gives Popen a real, launchable path.
+        for label, cmd, cwd in (
+            ("Backend", backend_cmd, REPO_ROOT / "autorag-server"),
+            ("Frontend", frontend_cmd, REPO_ROOT / "autorag-client"),
+        ):
+            resolved = shutil.which(cmd[0])
+            if resolved is None:
+                print(f"[WARN] Could not resolve '{cmd[0]}' on PATH -- start {label} manually: (cd {cwd.name} && {' '.join(cmd)})")
+                continue
+            try:
+                subprocess.Popen(
+                    [resolved, *cmd[1:]],
+                    cwd=cwd,
+                    creationflags=subprocess.CREATE_NEW_CONSOLE,
+                )
+                print(f"[DONE] {label} launched in its own console window.")
+            except OSError as exc:
+                print(f"[WARN] Failed to launch {label} ({exc}) -- start it manually: (cd {cwd.name} && {' '.join(cmd)})")
     else:
         print("[INFO] Start these manually in two separate terminals:")
         print(f"    (cd autorag-server && {' '.join(backend_cmd)})")
