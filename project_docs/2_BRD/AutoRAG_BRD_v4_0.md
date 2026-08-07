@@ -3,7 +3,7 @@
 **Version**: BRD v4.0 | **Classification**: CONFIDENTIAL
 **Project**: AutoRAG Architect v4.0
 **Guide**: Euron Consulting
-**Date**: 21-Jul-2026 (content refreshed 31-Jul-2026 — ADR-011 threshold correction) | **Status**: Draft — pending sign-off
+**Date**: 21-Jul-2026 (content refreshed 07-Aug-2026 — ADR-012/013 post-lock bug fixes noted below) | **Status**: Draft — pending sign-off
 
 > **Supersedes BRD v3.0** (archived at `project_docs/archive/v3.0/2_BRD/AutoRAG_BRD_v3_0.md`).
 > v3.0 was the approved Phase 1 MVP baseline (signed off May 2026). This v4.0 document
@@ -62,6 +62,14 @@
 | Preserve full version history | `GET /pipelines/{id}/versions` returns every applied configuration with its own score, queryable and comparable | ✅ Delivered |
 | Support bounded autonomous optimization | `POST /pipelines/{id}/optimize` can run multiple apply-evaluate iterations against explicit stop conditions (target score reached, faithfulness hard block, no-improvement streak, max iterations) — never open-ended | ✅ Delivered |
 | Allow safe reversal | `POST /pipelines/{id}/rollback` reverts an applied pipeline version if the new configuration underperforms | ✅ Delivered |
+
+### Post-Lock Bug Fixes (delivered 07-Aug-2026, in-scope per §8's "manual-testing bug fixes only" constraint)
+
+| Objective | Success Criterion | Status |
+|-----------|-----------------|--------|
+| Separate the LLM Judge's provider chain from Generation's, with its own failover and audit trail | New `JUDGE_PROVIDER_ORDER` (falls back to the chat chain unless explicitly set); `judge_provider`/`judge_model`/cost/latency persisted per run | ✅ Delivered (ADR-012) |
+| Fix a P0 evaluation-correctness defect: the RAGAS judge scored a truncated 2-chunk/400-char context subset instead of what Generation actually used | Judge now sources context from the same `compressed_context` the generator saw | ✅ Delivered, live-verified same query before→after: Faithfulness 0.00→1.00, Unified Score 0.34→0.71 |
+| Resolve a field-naming drift between the Configurator, Improver, and Compare surfaces | Canonical `PipelineConfiguration` schema; single `normalize_snapshot()` implementation | ✅ Delivered (ADR-013) |
 
 ### Phase 2 — Scale (Sept 2026)
 
