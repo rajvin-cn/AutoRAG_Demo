@@ -42,7 +42,13 @@ What `reset` does, in order (always the full sequence -- no partial/light mode):
        window; other platforms: the exact commands are printed instead,
        since reliably backgrounding a dev server cross-platform from one
        script is not worth the complexity here).
-    9. Poll backend/frontend/Prometheus/Grafana/MLflow health endpoints.
+    9. Poll the backend's real readiness endpoint (/api/v1/health -- checks
+       DB + Redis, not just process-alive) every 2s until it succeeds or
+       --health-wait-seconds elapses (default 90s), then report
+       frontend/Prometheus/Grafana/MLflow status too. Corrected 07-Aug-2026,
+       live-discovered: a fixed sleep before this could fire Phase 11 against
+       a backend that was still cold-starting, since ML/DB-pool startup time
+       genuinely varies run to run.
     10. Re-query Supabase to confirm a clean slate: every runtime table at 0
         except the preserved ones.
     11. Seed one real demo pipeline via the live API (POST /pipelines ->
@@ -50,10 +56,11 @@ What `reset` does, in order (always the full sequence -- no partial/light mode):
         fixture -> POST /evaluate -> poll /jobs/{id} to completion). Every
         value ends up in the database via the exact same code path a real
         user's browser session hits -- no direct SQL inserts, no fabricated
-        scores. Skipped automatically if --skip-restart was passed (no live
-        backend to call) or if --yes was not passed (nothing was wiped, so
-        seeding would just add a second demo pipeline next to whatever is
-        already there).
+        scores. Skipped if --skip-restart was passed, if --yes was not
+        passed (nothing was wiped, so seeding would just add a second demo
+        pipeline next to whatever is already there), or if Phase 9's
+        readiness check timed out (never fires against a backend that isn't
+        confirmed ready).
 
 "Clean for testing" does not mean "empty database". A correct clean slate has
 every RUNTIME_TABLES_DELETE_ORDER table at 0 before Phase 11 reseeds one
@@ -479,15 +486,48 @@ def phase_8_restart_services(skip: bool) -> None:
 # Phase 9 -- Health Verification
 # ---------------------------------------------------------------------------
 
+BACKEND_READY_URL = "http://localhost:8000/api/v1/health"
+BACKEND_READY_POLL_INTERVAL_S = 2.0
 
-async def phase_9_health_verification(wait_seconds: int) -> None:
+
+async def _wait_for_backend_ready(timeout_seconds: int) -> bool:
+    """Poll the backend's real readiness endpoint (DB + Redis dependency
+    checks, not just process-alive) until it succeeds or timeout_seconds
+    elapses. Replaces a fixed sleep -- corrected 07-Aug-2026, live-discovered:
+    a cold `uvicorn --reload` start (ML libraries, DB pool, dependency
+    checks) can genuinely take longer than a fixed 20s guess, and Phase 11
+    (demo seeding) must never fire against a backend that isn't actually
+    ready yet."""
+    deadline = time.monotonic() + timeout_seconds
+    async with httpx.AsyncClient(timeout=5) as client:
+        while time.monotonic() < deadline:
+            try:
+                resp = await client.get(BACKEND_READY_URL)
+                if resp.status_code < 400:
+                    return True
+            except httpx.HTTPError:
+                pass
+            await asyncio.sleep(BACKEND_READY_POLL_INTERVAL_S)
+    return False
+
+
+async def phase_9_health_verification(ready_timeout_seconds: int) -> bool:
+    """Returns True once the backend is confirmed ready, False on timeout.
+    The return value gates Phase 11 -- demo seeding must not fire against a
+    backend that never became ready."""
     _print_header("Phase 9 -- Health Verification")
-    print(f"[INFO] Waiting {wait_seconds}s for services to finish starting...")
-    await asyncio.sleep(wait_seconds)
+    print(f"[INFO] Polling {BACKEND_READY_URL} every {BACKEND_READY_POLL_INTERVAL_S}s (up to {ready_timeout_seconds}s) until the backend is ready...")
+    start = time.monotonic()
+    backend_ready = await _wait_for_backend_ready(ready_timeout_seconds)
+    elapsed = time.monotonic() - start
+    if backend_ready:
+        print(f"    [OK] Backend ready after {elapsed:.1f}s.")
+    else:
+        print(f"    [FAIL] Backend did not become ready within {ready_timeout_seconds}s.")
 
     checks = {
         "Backend /health": "http://localhost:8000/health",
-        "Backend /api/v1/health": "http://localhost:8000/api/v1/health",
+        "Backend /api/v1/health": BACKEND_READY_URL,
         "Frontend": "http://localhost:3000",
         "Prometheus": "http://localhost:9090/-/healthy",
         "Grafana": "http://localhost:3001",
@@ -501,6 +541,8 @@ async def phase_9_health_verification(wait_seconds: int) -> None:
                 print(f"    {status} {label}: HTTP {resp.status_code}")
             except httpx.HTTPError as exc:
                 print(f"    [FAIL] {label}: {exc}")
+
+    return backend_ready
 
 
 # ---------------------------------------------------------------------------
@@ -677,12 +719,19 @@ async def run_reset(args: argparse.Namespace) -> None:
 
     phase_8_restart_services(args.skip_restart)
     if not args.skip_restart:
-        await phase_9_health_verification(args.health_wait_seconds)
+        backend_ready = await phase_9_health_verification(args.health_wait_seconds)
         await phase_10_verify_clean_state()
-        if args.yes:
-            await phase_11_seed_demo_pipeline()
-        else:
+        if not args.yes:
             print("\n[SKIP] Phase 11 (seed demo pipeline) -- nothing was wiped (pass --yes) so nothing to reseed into.")
+        elif not backend_ready:
+            print(
+                "\n[SKIP] Phase 11 (seed demo pipeline) -- backend never became ready "
+                f"(Phase 9 timed out after {args.health_wait_seconds}s). Start the backend "
+                "manually and re-run with --skip-docker --skip-docker-prune to retry seeding "
+                "without another full teardown, or increase --health-wait-seconds."
+            )
+        else:
+            await phase_11_seed_demo_pipeline()
 
     phase_12_print_manual_demo_flow()
 
@@ -698,7 +747,7 @@ def main() -> None:
     reset_parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
     reset_parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
     reset_parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend), Phase 9-10 (health/DB verification), and Phase 11 (demo seeding, which needs a live backend).")
-    reset_parser.add_argument("--health-wait-seconds", type=int, default=20, help="Seconds to wait after Phase 8 before running Phase 9 health checks (default: 20).")
+    reset_parser.add_argument("--health-wait-seconds", type=int, default=90, help="Max seconds Phase 9 polls the backend's real readiness endpoint before giving up (default: 90; polls every 2s, returns as soon as ready -- corrected 07-Aug-2026, was a blind fixed sleep before this).")
 
     purge_parser = subparsers.add_parser("purge-chunks", help="Purge pipeline_chunks/retrieval_chunks for already-soft-deleted pipelines only. Safe in any environment.")
     purge_parser.add_argument("--organization-id", type=str, default=None, help="Restrict cleanup to one organization (default: all organizations).")
