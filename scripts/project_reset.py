@@ -810,7 +810,7 @@ def main() -> None:
     reset_parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
     reset_parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
     reset_parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend), Phase 9-10 (health/DB verification), and Phase 11 (demo seeding, which needs a live backend).")
-    reset_parser.add_argument("--health-wait-seconds", type=int, default=90, help="Max seconds Phase 9 polls the backend's real readiness endpoint before giving up (default: 90; polls every 2s, returns as soon as ready -- corrected 07-Aug-2026, was a blind fixed sleep before this).")
+    reset_parser.add_argument("--health-wait-seconds", type=int, default=150, help="Max seconds Phase 9 polls the backend's real readiness endpoint before giving up (default: 150; polls every 2s, returns as soon as ready -- corrected 07-Aug-2026, was a blind fixed sleep before this. Raised from an initial 90s after a live genuinely-cold boot measured ~97s).")
 
     purge_parser = subparsers.add_parser("purge-chunks", help="Purge pipeline_chunks/retrieval_chunks for already-soft-deleted pipelines only. Safe in any environment.")
     purge_parser.add_argument("--organization-id", type=str, default=None, help="Restrict cleanup to one organization (default: all organizations).")
