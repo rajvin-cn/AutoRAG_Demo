@@ -169,7 +169,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Path                        | Purpose                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
-| `adr/`                      | Architectural Decision Records (11, incl. ADR-011, 30-Jul-2026) — technology choices with rationale |
+| `adr/`                      | Architectural Decision Records (13, incl. ADR-013, 07-Aug-2026) — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
 | `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
@@ -259,7 +259,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── PLAN.md             ← 8-phase roadmap (Phase A–H) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
-│   ├── adr/                ← 10 Architectural Decision Records
+│   ├── adr/                ← 13 Architectural Decision Records
 │   ├── rules/              ← 18 numbered coding rules
 │   ├── specs/              ← deep technical implementation SoT (AI reads these)
 │   ├── docs/               ← human-readable knowledge base

@@ -60,7 +60,9 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 008-light-first-theme.md   # Frontend flipped light-first (was dark-first)
 │   ├── 009-dark-first-theme-reversal.md # Not accepted -- superseded by 010
 │   ├── 010-earth-tone-retheme.md  # Earth-tone palette adopted as light-first token source
-│   └── 011-frozen-value-governance-update.md # Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999
+│   ├── 011-frozen-value-governance-update.md # Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999
+│   ├── 012-ai-component-configuration.md # LLM Judge decoupled from Generation's provider chain
+│   └── 013-canonical-pipeline-configuration.md # Canonical PipelineConfiguration schema (Configurator/Improver/Compare)
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture
@@ -116,10 +118,11 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── post-edit-check.sh
 │   └── post-edit-check.ps1
 │
-├── memory/                  # INSTITUTIONAL MEMORY (distinct from root MEMORY.md)
-│   ├── MEMORY.md            # Index of per-session memory files
+├── memory/                  # INSTITUTIONAL MEMORY (distinct from root MEMORY.md) --
+│   │                          no index file; browse directly, 3 files as of 07-Aug-2026
 │   ├── active_contributors.md
-│   └── ... (per-session learning files)
+│   ├── teams_and_members.md
+│   └── session_02jul_2026_merges.md
 │
 └── settings.json            # Claude Code project config
 ```
