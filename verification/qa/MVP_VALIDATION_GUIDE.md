@@ -9,8 +9,8 @@
 > names), that lives in `verification/qa/MVP_TEST_CASES.md` — this guide links out to it
 > only where needed, never assumes you've read it.
 
-**Prerequisites**: Docker Desktop · Python 3.11 + `uv` · Node.js 18+ · an `.env` file (real one from
-your lead, or self-served — see Chapter 1).
+**Prerequisites**: Docker Desktop · Python 3.11 + `uv` · Node.js 18+ · your own free Supabase +
+Gemini + Groq accounts, self-served (~15 min, no lead needed — see Chapter 1).
 
 **Artifacts you'll use**: `Ardenmoor_Annual_Report_FY2025.pdf` · `golden_dataset.json` (both linked
 in Chapter 4, nothing to download separately).
@@ -78,29 +78,41 @@ not the whole territory. Follow the chapters in order and you'll hit every step 
 
 **Get your environment file (`.env`):**
 
-- **Easiest**: ask your lead for the real, pre-filled `.env` file. Drop it in the repo root, then
-  copy the same file into `autorag-server/.env` and `autorag-client/.env`.
-- **Self-serve instead**: copy `.env.example` to `.env` and fill in your own free Supabase project
-  + API keys — full steps in `MVP_TEST_CASES.md`, Section 2, "Creating Your Own Test
-  Environment" (~15 min, no lead needed).
+There is no shared, pre-filled `.env` your lead hands you — **every tester self-serves their own**,
+using their own free accounts. This is deliberate, not a gap: Supabase's free tier is one project
+per account, so it can't be shared across every tester at once. Nothing you set up this way touches
+anyone else's data or credentials, and it takes about 15 minutes.
 
-### LLM API keys — what you actually need
+1. Copy the root [`.env.example`](../.env.example) template to `.env`, then copy that same filled-in
+   file into `autorag-server/.env` and `autorag-client/.env` too.
+2. Get the accounts/keys listed below and fill them into `.env`.
+3. Full click-by-click steps (including the Supabase SQL you need to run): `MVP_TEST_CASES.md`,
+   Section 2, "Creating Your Own Test Environment."
 
-The platform can call several different LLM providers. You don't need all of them — here's the
-real, recommended path depending on how you got your `.env`:
+### API keys — the full list of what you need to get
 
-| Situation | What to do |
-|---|---|
-| **You got a real, pre-filled `.env` from your lead** | Nothing — every key is already set. Skip this section. |
-| **You're self-serving your own `.env`** | Get free keys for **Groq** ([console.groq.com](https://console.groq.com)) and **Gemini** ([aistudio.google.com](https://aistudio.google.com)) — both have a genuine free tier, no card needed. Set `CHAT_PROVIDER_ORDER=groq,gemini` in your `.env`. That's the whole setup — you do not need EURI, KiMi, or Cohere. |
+Three accounts, all free, none need a credit card. This is the **complete list** — nothing else is
+required to run every test in this guide.
 
-**Why not EURI?** It's the platform's default LLM gateway, but unlike Groq/Gemini it has no public
-self-serve free tier — a real key only comes from a project lead. Skip it entirely for self-serve
-testing; `CHAT_PROVIDER_ORDER=groq,gemini` bypasses it completely.
+| # | Provider | What it's for | Get it at |
+|---|---|---|---|
+| 1 | **Supabase** | Database + vector store + document storage — the platform's entire data layer | [supabase.com](https://supabase.com) — sign up, create a project, copy the URL + `anon` key + `service_role` key from Project Settings → API |
+| 2 | **Gemini** (Google AI Studio) | Chat fallback + all embeddings | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) — sign in, click "Create API key," instant |
+| 3 | **Groq** | Primary chat provider | [console.groq.com/keys](https://console.groq.com/keys) — sign in, create a free API key |
 
-**Why not Cohere?** It's optional by design — leave `COHERE_API_KEY` blank and the platform
-automatically falls back to a local reranker (BGE). This is expected behavior, not a missing
-feature.
+After you have all three, set `CHAT_PROVIDER_ORDER=groq,gemini` in your `.env` so your own keys are
+actually used (the platform's own default chain expects a fourth provider, EURI, which you won't
+have — see below).
+
+**What you do *not* need to sign up for** — leave these blank in your `.env`, all three are
+optional by design:
+
+- **EURI** — the platform's default LLM gateway, but unlike Gemini/Groq it has no public self-serve
+  free tier; a real key only comes from a project lead, and it's for shared dev/staging/production
+  work, not individual testing. `CHAT_PROVIDER_ORDER=groq,gemini` above bypasses it completely.
+- **KiMi** — an optional third fallback in the default chain. Not needed with Groq+Gemini already covering primary + fallback.
+- **Cohere** — leave `COHERE_API_KEY` blank and the platform automatically falls back to a local
+  reranker (BGE). This is expected behavior, not a missing feature.
 
 **One real gotcha to know about before you start** (already tracked, don't report it as a new bug):
 free-tier keys have real daily/rate limits. If embeddings or chat calls start failing partway
