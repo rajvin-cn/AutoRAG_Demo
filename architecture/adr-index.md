@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 30-Jul-2026 | ADR-011 added — Faithfulness/adversarial threshold governance update (amends ADR-004)
+**Updated**: 07-Aug-2026 | ADR-012 (LLM Judge decoupling) and ADR-013 (canonical `PipelineConfiguration` schema) added — corrected 07-Aug-2026, this index had stopped at ADR-011 despite 2 more real, accepted ADRs existing on disk
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 
@@ -161,6 +161,33 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 - Practically unchanged at the current 10-question adversarial benchmark size (9/10 still fails, 10/10 still passes) — the fractional threshold becomes meaningful once the suite grows
 - Unified Score formula, its weights, and the 0.85/0.70 deploy/HITL bands are unchanged
 - `GuardrailPipeline` remains confirmed unwired into any live route/node — a separate, pre-existing finding, not addressed by this ADR
+
+---
+
+## ADR-012 — AI Component Configuration: Decoupled LLM Judge Provider/Model
+
+**File**: [.claude/adr/012-ai-component-configuration.md](../.claude/adr/012-ai-component-configuration.md)
+**Status**: ✅ Accepted — implemented, unit-tested, and live-verified end-to-end (06-Aug-2026)
+**Decision**: The RAGAS LLM Judge (Faithfulness, Answer Relevancy, Context Precision, Answer Correctness) previously shared the exact same `CHAT_PROVIDER_ORDER` failover chain as answer generation, with no separate configuration and no persisted record of which provider actually judged a run. `resolve_judge_provider_chain()` (`app/core/config.py`) and `LLMService.call(chain="chat"|"judge")` give the Judge its own, independently-configurable provider chain — `JUDGE_PROVIDER_ORDER` falls back to `CHAT_PROVIDER_ORDER`'s value when unset, so this is zero-behavior-change unless opted in. Default judge: OpenRouter → Meta Llama 3.3 70B Instruct, with Gemini/KiMi as real fallback.
+**Why**: Enterprise auditability ("which model graded this answer") and the ability to use a stronger/more consistent grading model independent of whatever's generating answers, without duplicating `LLMService`'s failover/retry/cache/cost logic.
+**Constraints**:
+- New `judge_provider`/`judge_model`/`judge_latency_ms`/`judge_tokens`/`judge_cost_usd`/`judge_total_calls`/`judge_successful_calls`/`judge_failed_calls`/`judge_fallback_used`/`judge_provider_chain` fields live inside the existing `ragas_metrics` JSONB column — no GraphState or DB schema change (frozen contracts respected)
+- `CHAT_PROVIDER_ORDER` keeps its literal name (no breaking rename of already-distributed `.env` files) — reinterpreted in docs/UI as "the Generation chain specifically"
+- A separate, unrelated P0 evaluation-correctness bug was found and fixed during live verification of this ADR: the judge was scoring against a heavily truncated context (top 2 chunks × 400 chars) while Generation used the Compressor's full `compressed_context` — fixed via `build_ragas_context_texts()`; live re-verified Faithfulness 0.00→1.00, Unified Score 0.34→0.71 on the same real evidence
+
+---
+
+## ADR-013 — Canonical Pipeline Configuration Schema
+
+**File**: [.claude/adr/013-canonical-pipeline-configuration.md](../.claude/adr/013-canonical-pipeline-configuration.md)
+**Status**: ✅ Accepted — approved with verified findings incorporated (07-Aug-2026); full 6-step rollout complete same day
+**Decision**: Define a canonical `PipelineConfiguration` Pydantic schema (`app/schemas/pipeline_configuration.py`) as the single source of truth for what belongs in `config_snapshot`, with a verified Active/Experimental/Deprecated status per field. A live-configuration trace (Configurator UI → payload → backend → runtime, every hop verified) found the real gap was narrower than an initial audit draft assumed: not "two competing schemas," but naming drift on 2 of 9 real, active fields (`top_k`/`k_value` → canonical `retrieval_k`; `overlap` → canonical `chunk_overlap`) plus `dense_weight`/`hybrid_ratio`, which are dead code (`lib/wizard.ts`, never rendered), reclassified Deprecated outright rather than kept as hidden Planned fields.
+**Why**: `config_snapshot` was already written on every pipeline version but with an ad-hoc, undefined key set — no schema validated what belonged in it, letting the Configurator and Improver drift on field names without either producer or consumer noticing until Compare silently showed "—" for a field that actually had a real value under a different key.
+**Constraints**:
+- No DB migration — `config_snapshot` (JSONB) and all 5 dedicated columns already existed; this is a contract change, not a schema change
+- Naming-drift fix applied via a read-time alias fallback (`_cfg_get()`/`_normalize_config_keys()`, later consolidated into `PipelineConfiguration.normalize_snapshot()`) so old persisted configs keep resolving correctly — not a breaking rename
+- A future field may only be added at Active status if it's (1) persisted, (2) consumed by a real runtime component, and (3) reproduced in Compare and Deploy — `dense_weight`/`hybrid_ratio` are the standing example of what happens without this rule
+- Full rollout (6 steps) live-verified the same day: `CurrentConfiguration.tsx` renders real values end-to-end (a real `top_k: 5` correctly normalized and displayed as "Retrieval K: 5"), Compare's diff table shows real `Chunk Overlap`/`Retrieval K` values previously silently shown as "—"
 
 ---
 

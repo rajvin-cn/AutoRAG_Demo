@@ -74,6 +74,8 @@ See [adr-index.md](adr-index.md) for a summary of all decisions.
 | [ADR-009](../.claude/adr/009-dark-first-theme-reversal.md) | Dark-first reversal draft | ❌ Not accepted — superseded by ADR-010 |
 | [ADR-010](../.claude/adr/010-earth-tone-retheme.md) | Earth-tone token implementation (brought codebase back in line with ADR-008/Rule 25) | ✅ Accepted |
 | [ADR-011](../.claude/adr/011-frozen-value-governance-update.md) | Faithfulness hard floor 0.50→0.70, adversarial pass rate 1.0→0.999 | ✅ Accepted |
+| [ADR-012](../.claude/adr/012-ai-component-configuration.md) | LLM Judge decoupled from Generation's provider chain (separate `JUDGE_PROVIDER_ORDER`) | ✅ Accepted |
+| [ADR-013](../.claude/adr/013-canonical-pipeline-configuration.md) | Canonical `PipelineConfiguration` schema — single source of truth for config field status (Active/Experimental/Deprecated) | ✅ Accepted |
 
 ---
 
