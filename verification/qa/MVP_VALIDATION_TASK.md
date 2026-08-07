@@ -4015,6 +4015,75 @@ Ran real, industry-standard vulnerability scanners against both dependency trees
 
 ---
 
+### MVP-OBS-01 — Observability & Metrics Validation
+
+**Status: 🔲 NOT YET RUN — REQUIRED before MVP sign-off / Release Candidate (RC1)**
+
+Added 07-Aug-2026, placed after the Deployment Center audit and Deployment Testing (#20)
+and before final MVP Release Sign-off in the intended validation sequence — observability is
+the last infrastructure validation before declaring the MVP release candidate.
+
+This task formally re-verifies, with live evidence, the findings from a same-day read-only
+observability-stack audit (metrics, Prometheus, Grafana, MLflow, Observer, Evaluation,
+Diagnoser, Improver, Deployment, System Health, Mode 1/Mode 2) plus the two real fixes that
+audit produced (`43ded4e` MLflow Mode 2 hostname, `aac5e7b` `autorag_agent_tokens`
+instrumentation) — full record: `.claude/MEMORY.md`, commit history. **No assumptions, no
+simulated verification — every finding below must cite the implementation file/line or a
+live-verification artifact (screenshot, curl output, `/metrics` excerpt, MLflow UI screenshot).**
+
+#### Acceptance Checklist
+
+**1. Prometheus**
+- [ ] `/metrics` endpoint reachable (`GET http://localhost:8000/metrics` → 200, real Prometheus text format)
+- [ ] Prometheus is scraping successfully — confirm via Prometheus UI's Targets page (`up == 1` for the `autorag-api` job)
+- [ ] Scrape targets verified in **Mode 1** (`prometheus.dev.yml`, `host.docker.internal:8000`)
+- [ ] Scrape targets verified in **Mode 2** (`prometheus.local.yml`, `autorag-server:8000` + `redis-exporter:9121`)
+
+**2. Metrics Instrumentation**
+- [ ] For every metric in `app/metrics.py`, classify with evidence: Instrumented & producing data / Declared but unused / Dead-code only / Missing
+- [ ] Confirm `autorag_agent_tokens` now produces real data post-fix (`aac5e7b`) — real `.inc()` call site + a real non-zero series after at least one LLM call
+- [ ] Re-confirm `autorag_provider_rate_limit`/`autorag_provider_timeout`/`autorag_org_documents`/`autorag_org_queries`/`autorag_org_pipelines`/`autorag_org_cost_usd` status (all confirmed never-instrumented as of this audit — verify still true or note if addressed)
+- [ ] Re-confirm the 4 guardrail metrics remain reachable only through the dead `GuardrailPipeline` class, or note if that changed
+- [ ] Highlight every Grafana panel that depends on a non-instrumented metric
+
+**3. Grafana**
+- [ ] Both dashboards (`autorag-aiops.json`, `autorag-overview.json`) load without error
+- [ ] Datasource connected (real Prometheus query returns data for at least one panel)
+- [ ] Every panel renders correctly — screenshot evidence for each of the 23 panels
+- [ ] No "No Data" panels except the 2 already documented (Token Usage/Token Consumption — re-verify these now render real data post-`aac5e7b`, or note if still empty)
+
+**4. MLflow**
+- [ ] A real evaluation run appears in the MLflow UI (`EvaluationService.log_to_mlflow()`)
+- [ ] A real Improver variant run appears in the MLflow UI (`MLflowService.log_eval_run()`)
+- [ ] Parameters, metrics, and tags on both run types match what §4 of the observability audit documented
+- [ ] Experiment lineage confirmed via `experiment_runs.result_pipeline_version_id`/`result_evaluation_run_id` (migration 0015)
+- [ ] MLflow UI accessible at `:5000` in both modes
+- [ ] **Mode 1**: confirm a real run lands in MLflow (native backend, `.env`'s `localhost:5000`)
+- [ ] **Mode 2**: confirm a real run lands in MLflow post-fix (`43ded4e`, `MLFLOW_TRACKING_URI: http://mlflow:5000`) — this is the one item this audit could NOT live-verify (blocked by an unrelated stuck backend process on :8000; verified via a fresh instance on :8010 + direct function call instead, not the full Docker Compose stack) — **this task must close that gap with a real `docker compose up` run**
+
+**5. Observer**
+- [ ] Every Observer Dashboard widget traced to its real backend source (already done once, live, this session — re-confirm with fresh screenshots)
+
+**6. System Health**
+- [ ] Every service probe (Backend, Frontend, Database, Redis, Prometheus, Grafana, MLflow) confirmed as a real live check, not simulated (`app/routes/api.py:40`)
+- [ ] Confirm unreachable services are reported honestly (not silently hidden or fabricated as healthy)
+
+**7. Docker Modes**
+- [ ] **Mode 1**: native backend + native frontend + Docker Redis/Prometheus/Grafana/MLflow, all reachable, per `make dev-mode1`
+- [ ] **Mode 2**: fully Dockerized stack via `docker compose up` — Redis hostname resolution, **MLflow hostname resolution (the fix this audit made)**, Prometheus scraping, Grafana datasource — all confirmed live in the real containerized stack, not inferred from config alone
+
+**8. Final Report**
+- [ ] Fully Implemented / Partially Implemented / Configured but Unused / Missing — one row per component, each with a file reference or live-verification artifact
+
+**Requirements (non-negotiable):**
+- No assumptions — every checkbox needs cited evidence.
+- No simulated verification — real endpoints, real screenshots, real `docker compose up`.
+- This task is REQUIRED before MVP sign-off; RC1 must not be declared with this task unchecked.
+
+[↑ Back to top](#top)
+
+---
+
 *Maintained by the Project Lead — Mahesh Kumar. Update after each staging promotion.*
 *Questions: raise in team channel or open a GitHub issue on `development` branch.*
 
