@@ -80,6 +80,16 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       ENVIRONMENT: local
+      # 07-Aug-2026 fix: .env.example/config.py's default (http://localhost:5000)
+      # is correct for Mode 1 (native backend, MLflow port-mapped to the host)
+      # but wrong here -- inside this container, "localhost" is the container's
+      # own loopback, not the sibling `mlflow` service. Without this override,
+      # every MLflowService.log_eval_run()/EvaluationService.log_to_mlflow()
+      # call fails to connect, is caught and retried per Rule 86, and degrades
+      # silently -- the app keeps working but MLflow never receives a single
+      # run in Mode 2, contradicting its "production-like demo" purpose
+      # (README.md). Same pattern as REDIS_URL directly above.
+      MLFLOW_TRACKING_URI: http://mlflow:5000
 
     volumes:
       - ./autorag-server:/app
