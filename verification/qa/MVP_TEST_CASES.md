@@ -852,7 +852,6 @@ AutoRAG V4 MVP is ready for manual testing and demonstration. The release candid
 
 - **V4.1 maintenance**: Observer audit-integrity fix and Configurator refresh persistence.
 - **Quality tuning**: improve retrieval configuration to increase faithfulness before production deployment.
-- **V5 roadmap**: runtime tracking, advanced autonomous-agent audits (Observer/Diagnoser/Improver), MLflow enhancements, and additional observability features.
 - **Operational action**: confirm that the previously exposed OpenRouter API key has been rotated before any external demonstration or production use.
 
 [↑ Back to top](#top)
