@@ -34,6 +34,7 @@ from app.core.database import AsyncSessionLocal
 from app.metrics import (
     AGENT_COST,
     AGENT_LATENCY,
+    AGENT_TOKENS,
     CACHE_HITS,
     CACHE_LATENCY,
     CACHE_MISSES,
@@ -428,6 +429,18 @@ class LLMService:
                     agent_name=agent_name, provider=provider_label
                 ).inc(response.cost_usd)
                 AGENT_LATENCY.labels(agent_name=agent_name).observe(response.latency_ms)
+                # 07-Aug-2026 fix (observability audit): declared in metrics.py
+                # since Rule 86 was written, but never incremented anywhere --
+                # left Grafana's "Token Usage by Agent"/"Token Consumption Rate"
+                # panels permanently empty. prompt_tokens/completion_tokens are
+                # already computed per real Rule 86 call, right above -- this
+                # was a genuine wiring gap, not a missing capability.
+                AGENT_TOKENS.labels(
+                    agent_name=agent_name, provider=provider_label, token_type="prompt_tokens"
+                ).inc(response.prompt_tokens)
+                AGENT_TOKENS.labels(
+                    agent_name=agent_name, provider=provider_label, token_type="completion_tokens"
+                ).inc(response.completion_tokens)
 
                 logger.info(
                     "llm_call_success",
