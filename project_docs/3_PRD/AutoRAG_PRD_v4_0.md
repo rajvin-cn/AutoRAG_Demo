@@ -6,7 +6,7 @@ Product Requirements Document  ·  v4.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  Configurable Provider Chain  ·  ECR + ECS Fargate  ·  Apply Improvement / Optimizer
 
-Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase; ADR-011 threshold correction applied 31-Jul-2026; Phase E2 wiring + AI Insights added 01-Aug-2026)   |   CONFIDENTIAL
+Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase; ADR-011 threshold correction applied 31-Jul-2026; Phase E2 wiring + AI Insights added 01-Aug-2026; ADR-012/013 post-lock bug-fix update 07-Aug-2026)   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -35,6 +35,19 @@ CONFIDENTIAL  ·  © 2026 Euron AI Product Engineering  ·  All Rights Reserved
 > in this document's v4.0 scope. The Executive PDF Validation Report proposed at the same time was
 > later pulled forward and implemented within v4.0 scope (see the Deployment Validation Report PDF,
 > `autorag-client/lib/pdf/ValidationReportDocument.tsx`).
+>
+> **Updated 07-Aug-2026 (post-lock bug fixes, within the 31-Jul-2026 feature-lock's "manual-testing
+> bug fixes only" scope)**: **ADR-012** decoupled the RAGAS LLM Judge's provider chain from
+> Generation's (`resolve_judge_provider_chain()`, new `JUDGE_PROVIDER_ORDER` env var, falls back to
+> the existing chat chain verbatim when unset) and fixed a P0 evaluation-correctness defect where
+> the judge scored a truncated 2-chunk/400-char context subset instead of the Compressor's actual
+> `compressed_context` — live-verified on the same query, before→after: Faithfulness 0.00→1.00,
+> Unified Score 0.34→0.71, deployment status `blocked`→`pending_approval`. **ADR-013** introduced a
+> canonical `PipelineConfiguration` schema, closing a field-naming drift (`k_value`/`overlap` vs.
+> `retrieval_k`/`chunk_overlap`) between the Configurator, Improver, and Compare surfaces. Also
+> fixed: `GET /api/v1/audit-log`'s `count` field was page size, not a true total — new `total_count`
+> field added. Full detail: `.claude/adr/012-ai-component-configuration.md` and
+> `.claude/adr/013-canonical-pipeline-configuration.md`.
 
 # Table of Contents
 
@@ -491,6 +504,7 @@ Golden Dataset creation is optional for normal querying and Single Evaluation, a
 | Integration | Purpose | Phase | Configuration |
 | --- | --- | --- | --- |
 | Configurable Provider Chain | LLM routing — default: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5; fully configurable per environment via `CHAT_PROVIDER_ORDER` | P1 | `resolve_chat_provider_chain()` in `app/core/config.py` |
+| **LLM Judge Provider Chain (ADR-012, 07-Aug-2026)** | **RAGAS judge routing — independent of Generation's chain; default OpenRouter → Meta Llama 3.3 70B Instruct, Gemini/KiMi fallback; falls back to the chat chain verbatim when unset** | **P1** | **`resolve_judge_provider_chain()`; `LLMService.call(chain="judge")`; `JUDGE_PROVIDER_ORDER` env var** |
 | Gemini Flash 3.5 (Google) | Primary LLM — generation, judge, Improver reasoning | P1 | Routed via configured provider chain |
 | KiMi K2.6 (Moonshot) | Fallback LLM — automatic retry if primary rate-limited | P1 | Routed via configured provider chain |
 | Gemini Embedding 2 (Google) | Vector embeddings — 768-dim; production standard; frozen contract | P1 | Routed via configured provider chain |
@@ -972,6 +986,8 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **KiMi K2.6**: Moonshot's language model. Used as automatic fallback in the default provider chain.
 
+**LLM Judge** *(ADR-012, 07-Aug-2026)*: The RAGAS scorer's own provider chain, decoupled from Generation's — `resolve_judge_provider_chain()`, default OpenRouter/Llama 3.3 70B Instruct. Persists `judge_provider`/`judge_model`/`judge_latency_ms`/`judge_cost_usd` per run into the existing `ragas_metrics` JSONB column — no schema change. Paired with a P0 fix (`build_ragas_context_texts()`) making the judge score the same `compressed_context` Generation actually used, instead of a previously-truncated subset.
+
 **LangGraph**: A framework for building explicit state machines with nodes (agents) and edges (transitions). Makes orchestration visible and testable.
 
 **Latency**: How long a query takes to process end-to-end. Target: p95 < 3 seconds.
@@ -979,6 +995,8 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 **Late Chunking**: A chunking strategy that embeds full documents first, then chunks the embedding vectors.
 
 **Optimizer / OptimizerService** *(v4.0)*: The services-layer component (`app/services/optimizer_service.py`) that drives repeated dispatches of the existing 9-agent graph to apply, rebuild, and re-evaluate pipeline configurations. Not a 10th LangGraph node.
+
+**Canonical Pipeline Configuration** *(ADR-013, 07-Aug-2026)*: The single `PipelineConfiguration` schema (`app/schemas/pipeline_configuration.py`) and its `normalize_snapshot()` method — the one place field-naming normalization happens across the Configurator, Improver, and Compare surfaces, replacing three previously-independent, drifting implementations.
 
 **RAGAS**: A library of evaluation metrics (Context Precision, Context Recall, Faithfulness, Answer Relevancy).
 
@@ -996,6 +1014,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings).
 
-AutoRAG  |  PRD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
+AutoRAG  |  PRD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026; ADR-012/013 post-lock update 07-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review
