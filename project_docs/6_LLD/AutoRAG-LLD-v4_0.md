@@ -21,6 +21,13 @@
 > the full v1-to-v2 `build_improvement_result()` code path is statically verified, not yet runtime-proven
 > end-to-end. Also adds the AI Insights panel (client-side only, no new API surface — see Glossary).
 
+> **Updated 07-Aug-2026 (post-lock bug fixes)**: **ADR-012** decoupled the RAGAS LLM Judge's
+> provider chain from Generation's and fixed a P0 defect where the judge scored a truncated
+> context subset instead of the Compressor's actual `compressed_context` — see new §12a. **ADR-013**
+> added a canonical `PipelineConfiguration` schema (§2, Glossary). Neither required a migration —
+> migration count remains 22 (`0001`–`0022`, confirmed via a live directory listing of
+> `autorag-server/migrations/versions/`); neither changed `GraphState` (§6) or graph topology.
+
 ---
 
 ## Table of Contents
@@ -37,6 +44,7 @@
 10. [Chunking Strategy Logic](#10-chunking-strategy-logic)
 11. [4-Stage Retrieval Pipeline](#11-4-stage-retrieval-pipeline)
 12. [LLM Failover Chain](#12-llm-failover-chain)
+12a. [LLM Judge Provider Chain (ADR-012)](#12a-llm-judge-provider-chain-adr-012-added-07-aug-2026)
 13. [3-Tier Approval Model](#13-3-tier-approval-model)
 14. [Blue/Green Deployment Flow](#14-bluegreen-deployment-flow)
 15. [Observability Implementation](#15-observability-implementation)
@@ -88,6 +96,7 @@ Maps every architectural component to the LLD section where its implementation i
 | Chunking strategy router (Semantic / Hierarchical / Late) | §10 |
 | 4-stage retrieval (Dense → Hybrid → Reranker → HyDE) | §11 |
 | LLM failover chain (configurable provider order) | §12 |
+| **(ADR-012, 07-Aug-2026) LLM Judge provider chain — decoupled from Generation's** | **§12a** |
 | 3-tier approval model (Auto / HITL / Mandatory Gate) | §13 |
 | Blue/Green ECS Fargate deployment | §14 |
 | Prometheus + Grafana + CloudWatch observability | §15 |
@@ -765,6 +774,44 @@ async def call_llm_with_fallback(prompt: str, role: str = "generation") -> str:
 
 ---
 
+## 12a. LLM Judge Provider Chain (ADR-012, added 07-Aug-2026)
+
+**New in this session.** The RAGAS judge (Faithfulness, Answer Relevancy, Context Precision, Answer
+Correctness) previously shared `call_llm_with_fallback()`'s exact chain above with zero separate
+configuration and zero persisted record of which provider actually judged a run. Decoupled via a
+second `chain` parameter on `LLMService.call()`:
+
+```python
+async def call_llm_judge(prompt: str) -> str:
+    """
+    Default judge chain: OpenRouter/Llama 3.3 70B Instruct (primary)
+    -> Gemini / KiMi (fallback). Independently configurable via
+    JUDGE_PROVIDER_ORDER (resolve_judge_provider_chain() in app/core/config.py) --
+    falls back to the exact chat chain above (CHAT_PROVIDER_ORDER) verbatim
+    when JUDGE_PROVIDER_ORDER is unset, so this is zero behavior change unless
+    an operator explicitly opts in.
+    """
+    return await LLMService.call(prompt, chain="judge")  # vs. chain="chat" for Generation
+```
+
+A new `_JudgeCallStats` accumulator persists `judge_provider` / `judge_model` / `judge_latency_ms`
+/ `judge_tokens` / `judge_cost_usd` / `judge_total_calls` / `judge_successful_calls` /
+`judge_failed_calls` / `judge_fallback_used` / `judge_provider_chain` into the **existing**
+`ragas_metrics` JSONB column on `evaluation_runs` — no `GraphState` field and no migration were
+added (both frozen contracts, §3/§6, respected).
+
+**Paired P0 fix (same ADR)**: the judge previously scored a hard-truncated context subset (top 2
+retrieved chunks x 400 characters — `batch_eval_max_context_chunks` / `batch_eval_max_context_chars`)
+while Generation used the Compressor's full token-budgeted `compressed_context`. A new
+`build_ragas_context_texts()` (`app/graph/nodes/evaluator.py`) sources the judge's context from
+`compressed_context` itself, restoring the evaluator's core invariant — the judge must see the same
+evidence the generator used. Live re-verified, identical query/pipeline/document, before -> after:
+Faithfulness 0.00 -> **1.00**, Context Recall 0.00 -> **1.00**, Unified Score 0.34 -> **0.71**,
+deployment status `blocked` -> **`pending_approval`**. 5 regression tests:
+`tests/unit/test_evaluator_ragas_context.py`.
+
+---
+
 ## 13. 3-Tier Approval Model
 
 **Unchanged in v4.0.**
@@ -1105,6 +1152,10 @@ autorag-client/
 
 **Latency**: How long a query takes end-to-end.
 
+**LLM Judge** *(ADR-012, 07-Aug-2026)*: The RAGAS scorer's own provider chain (`resolve_judge_provider_chain()`, `LLMService.call(chain="judge")`), decoupled from Generation's. Default OpenRouter/Llama 3.3 70B Instruct, Gemini/KiMi fallback. Persists `judge_provider`/`judge_model`/cost/latency into the existing `ragas_metrics` JSONB column — no schema change. See §12a.
+
+**Canonical Pipeline Configuration** *(ADR-013, 07-Aug-2026)*: The single `PipelineConfiguration` schema (`app/schemas/pipeline_configuration.py`) and its `normalize_snapshot()` method, replacing three previously-independent field-naming implementations across the Configurator, Improver, and Compare surfaces.
+
 **OptimizerService** *(v4.0)*: `app/services/optimizer_service.py` — drives repeated whole-graph dispatches to apply, rebuild, re-evaluate. Not a LangGraph node.
 
 **RAGAS**: A library of evaluation metrics.
@@ -1123,6 +1174,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request end-to-end, including through OptimizerService dispatches (v4.0).
 
-AutoRAG  |  LLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 wiring + AI Insights added 01-Aug-2026)
+AutoRAG  |  LLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 wiring + AI Insights added 01-Aug-2026; ADR-012/013 post-lock update 07-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review
