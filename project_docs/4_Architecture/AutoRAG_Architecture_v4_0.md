@@ -17,6 +17,21 @@ Version 4.0 · 21-Jul-2026 · Derived from PRD v4.0
 > architecture, verified against `autorag-server/app/services/optimizer_service.py` and
 > migration `0016_pipeline_chunks_shared_table.py`.
 >
+> **Updated 07-Aug-2026**: Two architectural decisions shipped and were live-verified. **ADR-012**
+> decoupled the LLM Judge (RAGAS scoring) from Generation's provider chain — previously the same
+> `CHAT_PROVIDER_ORDER` failover chain scored an answer that it also generated, with zero separate
+> configuration and zero persisted record of which provider actually judged a run. See the new
+> **§08a LLM Judge Architecture** below. **ADR-013** established a canonical `PipelineConfiguration`
+> schema (`app/schemas/pipeline_configuration.py`) as the single source of truth for pipeline
+> configuration across the Configurator, Improver, Compare, and Deploy surfaces, fixing a real
+> naming-drift bug (`k_value`/`overlap` vs. the canonical `retrieval_k`/`chunk_overlap`) via a
+> backward-compatible normalizer rather than a breaking rename — see the updated **§05** and **§07**
+> below. Separately, a full observability-stack audit found and fixed two real gaps: Mode 2's
+> containerized backend could not reach MLflow (`MLFLOW_TRACKING_URI` pointed at the container's
+> own loopback, not the sibling `mlflow` service — see **§12**), and `autorag_agent_tokens_total`
+> was declared in `app/metrics.py` and queried by two real Grafana panels but never incremented
+> anywhere until this fix. Full record: `.claude/MEMORY.md` L-023, `.claude/docs/CHANGELOG.md`.
+>
 > **Updated 01-Aug-2026 (Phase E2)**: `OptimizerService.run_optimization_loop()`'s
 > `build_improvement_result()` comparison (§05) was fully implemented but never invoked anywhere
 > in the codebase (confirmed dead code via a full evidence audit) — now wired into the loop's
@@ -44,6 +59,7 @@ Version 4.0 · 21-Jul-2026 · Derived from PRD v4.0
 06. [Advanced Chunking & Retrieval Architecture](#06-advanced-chunking--retrieval-architecture)
 07. [Data & Vector Architecture — Immutable Versioned Indexes (v4.0)](#07-data--vector-architecture--immutable-versioned-indexes-v40)
 08. [AI / LLM Architecture](#08-ai--llm-architecture)
+08a. [LLM Judge Architecture (ADR-012)](#08a-llm-judge-architecture-adr-012)
 09. [Evaluation & Improvement Loop — Now Three Speeds (v4.0)](#09-evaluation--improvement-loop--now-three-speeds-v40)
 10. [Security & Governance Architecture](#10-security--governance-architecture)
 11. [Deployment Architecture — ECR + ECS Fargate](#11-deployment-architecture--ecr--ecs-fargate)
@@ -278,6 +294,18 @@ Every iteration writes eval_started/eval_completed audit_log events
 | **Improver** | diagnosis | 3–5 variant configs + scores | Output is now directly consumable by `OptimizerService` without re-implementation |
 | **Deployer** | approved variant | ECS task ARN + health check + rollback endpoint | None — distinct from the new pipeline-version rollback |
 
+**Canonical configuration (ADR-013, added 07-Aug-2026)**: `variant_config` (and the persisted
+`pipeline_versions.config_snapshot`) is now governed by one canonical schema,
+`PipelineConfiguration` (`app/schemas/pipeline_configuration.py`), read/written consistently by
+the Configurator, Improver, Compare, and Deploy surfaces instead of each maintaining an
+independent, drifting shape. This closed a real naming-drift bug found during the rollout — the
+Improver's internal delta dict used `k_value`/`overlap` while the Configurator's real payload and
+`builder.py`/`query.py`'s real reads used `retrieval_k`/`chunk_overlap` — fixed via a single
+shared normalizer (`PipelineConfiguration.normalize_snapshot()`) called by every real consumer
+(`PipelineService.get_active_config()`, `.list_versions_with_scores()`, `improver_node()`), not a
+breaking rename: a config persisted before the rename still resolves correctly. Full field-status
+table (Active/Experimental/Deprecated per field) — `.claude/adr/013-canonical-pipeline-configuration.md`.
+
 **Architectural decision record (why Optimizer is not a 10th node):** the compiled graph (`autorag-server/app/core/workflow.py`) has exactly one entry point (`ingestion`) and is a frozen-contract, checkpointed singleton used by every route. Inserting a new node upstream would require Architecture Review under `graph-state-governance.md` Rule 8 and touches the highest-blast-radius code in the repo. `OptimizerService` instead sits at the services layer (routes → services → repositories, Rule 10) and drives repeated whole-graph dispatches through the existing entry point, reusing the same `variant_config` seeding mechanism the Improver agent's own in-graph retry loop already used.
 
 ---
@@ -437,6 +465,63 @@ Try: Gemini 3.5 (last resort)
 - Gemini Flash 3.5 for fast tasks (Query Rewriter, Context Compressor, adversarial Q&A)
 - Flash models for quality tasks (generation, evaluation)
 - Cohere Rerank v3 for retrieval (cross-encoder)
+
+---
+
+## 08a. LLM Judge Architecture (ADR-012)
+
+**Added 07-Aug-2026.** Manual golden-path testing found the RAGAS judge (Faithfulness, Answer
+Relevancy, Context Precision, Answer Correctness) shared the exact same `CHAT_PROVIDER_ORDER`
+failover chain as answer generation — the same provider that generated an answer also scored it,
+with zero separate configuration and zero persisted record of which provider actually judged a
+run. ADR-012 decouples the two:
+
+```
+Question
+  ↓
+Generator (chat chain, §08 above) → groq:llama-3.3-70b-versatile (primary, real .env)
+  ↓
+Answer
+  ↓
+LLM Judge (independent chain) → resolve_judge_provider_chain()
+  │
+  ├─ JUDGE_PROVIDER_ORDER unset → falls back to the chat chain verbatim
+  │    (zero behavior change unless explicitly opted in)
+  │
+  └─ JUDGE_PROVIDER_ORDER set → OpenRouter → meta-llama/llama-3.3-70b-instruct (default)
+       with Gemini/KiMi as real fallback
+  ↓
+RAGAS scoring: Faithfulness · Answer Relevancy · Context Precision · Answer Correctness
+  ↓
+Unified Score
+```
+
+**Implementation** (`autorag-server/app/core/config.py`, `app/services/llm_service.py`,
+`app/services/ragas_service.py`):
+- `resolve_judge_provider_chain()` — additive, backward-compatible: falls back to the chat
+  chain's own `resolve_chat_provider_chain()` verbatim when `JUDGE_PROVIDER_ORDER` is unset.
+- `LLMService.call(chain="chat"|"judge")` — the same service, a new parameter selects which
+  provider chain a given call uses; no second LLM client, no duplicated failover logic.
+- `_JudgeCallStats` — a new accumulator persisting `judge_provider`, `judge_model`,
+  `judge_latency_ms`, `judge_tokens`, `judge_cost_usd`, `judge_total_calls`,
+  `judge_successful_calls`, `judge_failed_calls`, `judge_fallback_used`, `judge_provider_chain`
+  into the **existing** `evaluation_runs.ragas_metrics` JSONB column — no GraphState change, no
+  new database table (both frozen contracts respected).
+
+**P0 correctness fix found while live-verifying ADR-012**: the judge was scoring against a
+heavily truncated context reconstruction (top 2 retrieved chunks × 400 characters) while
+Generation used the Compressor's full, token-budgeted `compressed_context` — violating the
+evaluator's core invariant that the judge must see the same evidence the generator used, and
+systematically driving Faithfulness/Context Recall toward 0 on any answer whose supporting detail
+lived past chunk #2. Fixed via `build_ragas_context_texts()` (`app/graph/nodes/evaluator.py`),
+which sources the judge's context from `compressed_context` directly. Live re-verified on the
+same query/pipeline/document, before → after: Faithfulness 0.00→**1.00**, Unified Score
+0.34→**0.71**, deployment status `blocked`→**`pending_approval`**.
+
+**Dashboard surface**: `EvaluationEngineCard` (Evaluation Center) shows Generation vs. LLM Judge
+vs. Embedding vs. Reranker side by side — real data only, "Not available" wherever a field
+genuinely isn't captured yet (Reranker has no stored per-pipeline setting; it's a runtime
+Cohere/BGE-Reranker fallback decision, §06).
 
 ---
 
@@ -628,7 +713,7 @@ Auto-Cleanup: Shut down Blue after success
 
 ### Rule 86 Prometheus Metrics (app/metrics.py)
 
-Agent cost/latency metrics exported by the FastAPI service — unchanged set in v4.0, exercised identically by Optimizer-driven dispatches:
+Agent cost/latency metrics exported by the FastAPI service — set unchanged in v4.0, exercised identically by Optimizer-driven dispatches:
 
 ```
 autorag_agent_cost_usd_total{agent_name, provider}       — cumulative cost per agent
@@ -639,11 +724,36 @@ autorag_cache_misses_total{agent_name}                    — cache miss counter
 autorag_cache_latency_ms{agent_name}                      — cache retrieval latency
 autorag_provider_failures_total{provider}                 — LLM provider error count
 autorag_provider_switch_total{from_provider, to_provider} — failover events
-autorag_provider_rate_limit_total{provider}               — rate limit hit counter
-autorag_provider_timeout_total{provider}                  — timeout counter
+autorag_provider_rate_limit_total{provider}               — rate limit hit counter (declared, not yet instrumented anywhere)
+autorag_provider_timeout_total{provider}                  — timeout counter (declared, not yet instrumented anywhere)
 ```
 
-> Observer Agent reads these metrics to detect cost regression and trigger rollback. Full scrape config: `observability/prometheus/prometheus.local.yml`
+> **Corrected 07-Aug-2026** (full observability-stack audit): `autorag_agent_tokens_total` was
+> declared here and queried by two real Grafana panels ("Token Usage by Agent," "Token
+> Consumption Rate") since Rule 86 was written, but nothing in the codebase ever incremented it —
+> both panels were permanently empty. Fixed: `LLMService` (`app/services/llm_service.py`) now
+> increments it right next to `autorag_agent_cost_usd_total`/`autorag_agent_latency_ms`, using the
+> same `prompt_tokens`/`completion_tokens` values Rule 86 already mandates capturing per call.
+> `autorag_provider_rate_limit_total`/`autorag_provider_timeout_total` remain declared but
+> unused — a real product decision on whether they're still needed is pending, not yet fixed.
+>
+> Separately, the 4 guardrail security metrics (`autorag_guardrail_pii_detections_total`,
+> `_injection_blocks_total`, `_jailbreak_blocks_total`, `_output_blocks_total`) are correctly
+> instrumented but live exclusively inside `GuardrailPipeline`
+> (`app/guardrails/middleware/guardrail_pipeline.py`), which is confirmed dead code — never
+> instantiated in the real request path (`app/graph/nodes/evaluator.py`'s own comment: "rather
+> than instantiating the (dead) GuardrailPipeline class"). These metrics never fire in production.
+
+Observer Agent reads these metrics to detect cost regression and trigger rollback. Full scrape config: `observability/prometheus/prometheus.local.yml` (Mode 1) / `prometheus.dev.yml` (Mode 2).
+
+> **MLflow container networking (07-Aug-2026)**: in Mode 2 (fully Dockerized), `autorag-server`
+> reaches Redis and MLflow via their Compose **service names**
+> (`redis://redis:6379`, `http://mlflow:5000`), not `localhost` — `docker-compose.yml`'s
+> `environment:` block overrides both explicitly. A real gap shipped and was fixed the same day:
+> `MLFLOW_TRACKING_URI` had no such override, so the `.env`/`config.py` default
+> (`http://localhost:5000`, correct only for Mode 1's native backend) meant "this container's own
+> loopback" inside the Mode 2 container — every MLflow log call silently failed to connect
+> (caught and retried per Rule 86, no crash, but zero runs ever reached MLflow's UI in Mode 2).
 
 ---
 
@@ -762,6 +872,8 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **Immutable Versioned Indexes** *(v4.0)*: The architecture (migration 0016) storing every pipeline version's vector chunks in a single shared `pipeline_chunks` table, scoped by `pipeline_version` and `organization_id`.
 
+**Canonical Pipeline Configuration** *(ADR-013, 07-Aug-2026)*: The single-source-of-truth `PipelineConfiguration` schema (`app/schemas/pipeline_configuration.py`) that the Configurator, Improver, Compare, and Deploy surfaces all read/write consistently, replacing three independently-drifting config shapes and a real naming-drift bug (`k_value`/`overlap` vs. `retrieval_k`/`chunk_overlap`).
+
 **KiMi K2.6**: Moonshot's language model. Used as automatic fallback in the configurable provider chain.
 
 **LangGraph**: A framework for building explicit state machines. Each agent is a node; connections are conditional edges.
@@ -769,6 +881,8 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 **Late Chunking**: Embedding the full document first, then chunking the vectors. Vectors carry full-document context. Best for cross-referenced documents.
 
 **Latency**: How long a query takes end-to-end. We penalize queries over 3 seconds to avoid user frustration.
+
+**LLM Judge** *(ADR-012, 07-Aug-2026)*: The provider chain that scores a generated answer (RAGAS: Faithfulness, Answer Relevancy, Context Precision, Answer Correctness) — decoupled from the Generation chain that produced the answer. Defaults to falling back to the chat chain verbatim (`resolve_judge_provider_chain()`) unless `JUDGE_PROVIDER_ORDER` is explicitly set (OpenRouter → Meta Llama 3.3 70B Instruct by default when opted in).
 
 **OptimizerService** *(v4.0)*: The services-layer component (`app/services/optimizer_service.py`) driving repeated whole-graph dispatches to apply, rebuild, and re-evaluate pipeline configurations. Not a 10th LangGraph node.
 
@@ -788,6 +902,6 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics, including through OptimizerService dispatches (v4.0).
 
-AutoRAG  |  Architecture v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
+AutoRAG  |  Architecture v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026; ADR-012/ADR-013/observability-audit update 07-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review
