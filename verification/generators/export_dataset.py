@@ -1,12 +1,12 @@
 """Export a golden_dataset.json package to CSV/XLSX and generate its coverage report.
 
-Reads evaluation/golden_datasets/<dataset_id>/generated/golden_dataset.json (single
+Reads verification/golden_datasets/<dataset_id>/generated/golden_dataset.json (single
 source of truth for that package) plus its metadata.json, and writes golden_dataset.csv,
 golden_dataset.xlsx (alongside the .json), and reports/coverage_report.md.
 
 Usage:
-    uv run python evaluation/generators/export_dataset.py <dataset_id> [<dataset_id> ...]
-    uv run python evaluation/generators/export_dataset.py --all
+    uv run python verification/generators/export_dataset.py <dataset_id> [<dataset_id> ...]
+    uv run python verification/generators/export_dataset.py --all
 """
 from __future__ import annotations
 
