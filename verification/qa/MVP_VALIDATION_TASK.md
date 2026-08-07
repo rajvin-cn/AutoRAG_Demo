@@ -912,7 +912,7 @@ frontend and backend are wired together, distinct from the tester-facing section
 | [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 10 metrics exist |
 | [8 — MLflow](#layer-8) | Experiment metrics logged | 6 required metrics present |
 | [9 — Playwright E2E](#layer-9) | Full browser flow specs | Both specs green |
-| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0019 at head (corrected 26-Jul-2026) |
+| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0022 at head (corrected 07-Aug-2026) |
 | [Definition of Done](#dod) | The one sentence that matters | — |
 | [After All Layers Pass](#after) | Path to staging | — |
 | [Common Failures](#failures) | Troubleshooting table | — |
@@ -1001,8 +1001,8 @@ uv run pytest -v
 
 | Folder | Files | What it covers | When to run |
 |--------|-------|----------------|-------------|
-| `autorag-server/tests/unit/` | 22 files, ~278 tests | Services, LangGraph nodes, chunkers, PII masking, document parser | Every commit — no credentials needed, completes in ~8s |
-| `autorag-server/tests/integration/` | 8 files | Full pipeline with real Supabase Vector + PostgreSQL + Redis | Before any PR merge — needs real `.env` credentials |
+| `autorag-server/tests/unit/` | 37 files, 501 tests (corrected 07-Aug-2026, real `pytest --collect-only` count — was 22 files/~278 tests) | Services, LangGraph nodes, chunkers, PII masking, document parser | Every commit — no credentials needed, completes in ~8s |
+| `autorag-server/tests/integration/` | 17 files (corrected 07-Aug-2026 — was 8) | Full pipeline with real Supabase Vector + PostgreSQL + Redis | Before any PR merge — needs real `.env` credentials |
 
 Run just unit tests (fastest feedback loop, CI-safe):
 ```bash
